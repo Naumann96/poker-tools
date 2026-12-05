@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Poker-Analyse · CreeD_XCVI</title>
+<style>
+  :root { --bg:#0b0d12; --pan:#12151d; --pan2:#181c26; --line:#252a36; --txt:#eef0f3; --mut:#8b93a3;
+    --acc:#00e1a8; --gut:#2fd27a; --knapp:#ffb547; --fehler:#ff5a5f; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:var(--bg); color:var(--txt); font:14px "Segoe UI",system-ui,sans-serif; }
+  button { font:inherit; cursor:pointer; }
+  .app { display:grid; grid-template-rows:auto 1fr; height:100vh; }
+  header { display:flex; align-items:center; gap:18px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--pan); flex-wrap:wrap; }
+  header h1 { font:700 18px "Bahnschrift","Segoe UI",sans-serif; letter-spacing:.08em; }
+  header h1 span { color:var(--acc); }
+  #month { background:var(--pan2); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; }
+  .stats { display:flex; gap:10px; margin-left:auto; flex-wrap:wrap; align-items:center; }
+  .st { padding:6px 12px; border-radius:6px; background:var(--pan2); border:1px solid var(--line); white-space:nowrap; }
+  .st b { font-size:16px; margin-right:4px; }
+  .leaks { color:var(--mut); font-size:12px; max-width:520px; }
+  .leaks b { color:var(--knapp); font-weight:600; }
+  main { display:grid; grid-template-columns:300px 1fr 440px; min-height:0; }
+  /* Liste */
+  aside { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; background:var(--pan); }
+  .filters { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:12px; border-bottom:1px solid var(--line); }
+  .filters button { padding:7px 0; border-radius:6px; border:1px solid var(--line); background:var(--pan2); color:var(--mut); font-size:12px; }
+  .filters button.on { color:#06231b; background:var(--acc); border-color:var(--acc); font-weight:600; }
+  .arch { display:flex; align-items:center; gap:8px; padding:8px 12px; color:var(--mut); font-size:12px; border-bottom:1px solid var(--line); cursor:pointer; }
+  #list { overflow-y:auto; flex:1; }
+  .it { display:flex; gap:10px; padding:10px 12px; border-bottom:1px solid #1a1e28; cursor:pointer; align-items:flex-start; }
+  .it:hover { background:#161a23; } .it.sel { background:#1c2230; box-shadow:inset 3px 0 0 var(--acc); }
+  .dot { flex:0 0 10px; height:10px; border-radius:50%; margin-top:5px; background:#3a4050; }
+  .dot.gut { background:var(--gut); } .dot.knapp { background:var(--knapp); } .dot.fehler { background:var(--fehler); }
+  .it .t { font-weight:600; line-height:1.3; } .it .m { color:var(--mut); font-size:12px; margin-top:2px; }
+  .it.done .t { color:var(--mut); }
+  .empty { padding:30px 16px; color:var(--mut); text-align:center; line-height:1.6; }
+  /* Bild */
+  .view { display:flex; flex-direction:column; min-height:0; min-width:0; }
+  .imgwrap { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; padding:16px; min-height:0; }
+  .imgwrap img { max-width:100%; max-height:100%; border-radius:8px; box-shadow:0 10px 40px rgba(0,0,0,.6); cursor:zoom-in; }
+  .imgwrap.zoom { align-items:flex-start; } .imgwrap.zoom img { max-height:none; cursor:zoom-out; }
+  .nav { display:flex; align-items:center; justify-content:center; gap:12px; padding:10px; border-top:1px solid var(--line); color:var(--mut); }
+  .nav button { padding:7px 16px; border-radius:6px; border:1px solid var(--line); background:var(--pan2); color:var(--txt); }
+  /* Analyse */
+  .ana { border-left:1px solid var(--line); background:var(--pan); overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:16px; }
+  .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; font-weight:700; font-size:13px; letter-spacing:.04em; }
+  .badge.gut { background:rgba(47,210,122,.15); color:var(--gut); } .badge.knapp { background:rgba(255,181,71,.15); color:var(--knapp); }
+  .badge.fehler { background:rgba(255,90,95,.15); color:var(--fehler); }
+  .ana h2 { font-size:20px; line-height:1.3; }
+  .meta { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; }
+  .meta span:nth-child(odd) { color:var(--mut); }
+  .sum { font-size:15px; line-height:1.5; }
+  .box { background:var(--pan2); border:1px solid var(--line); border-radius:8px; padding:12px 14px; line-height:1.5; }
+  .box h4 { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin-bottom:6px; }
+  .street { border-left:3px solid #3a4050; padding:8px 12px; margin-top:8px; background:rgba(0,0,0,.18); border-radius:0 6px 6px 0; line-height:1.5; }
+  .street.gut { border-color:var(--gut); } .street.knapp { border-color:var(--knapp); } .street.fehler { border-color:var(--fehler); }
+  .street b { display:block; font-size:12px; letter-spacing:.06em; margin-bottom:2px; }
+  .take { border-color:var(--acc); background:rgba(0,225,168,.07); }
+  .take h4 { color:var(--acc); }
+  textarea { width:100%; min-height:60px; resize:vertical; background:var(--bg); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+  .done-btn { padding:12px; border-radius:8px; border:0; background:var(--acc); color:#06231b; font-weight:700; font-size:15px; }
+  .done-btn:disabled { opacity:.5; cursor:default; }
+  .hint { color:var(--mut); font-size:12px; line-height:1.5; }
+  /* Start */
+  .start { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:var(--bg); z-index:10; }
+  .card { max-width:520px; background:var(--pan); border:1px solid var(--line); border-radius:14px; padding:32px; text-align:center; line-height:1.6; }
+  .card h2 { font:700 24px "Bahnschrift","Segoe UI",sans-serif; margin-bottom:8px; } .card h2 span { color:var(--acc); }
+  .card p { color:var(--mut); margin-bottom:18px; }
+  .card code { background:var(--bg); padding:2px 6px; border-radius:4px; color:var(--txt); }
+  .card .done-btn { width:100%; margin-top:6px; }
+  .err { color:var(--fehler); margin-top:12px; font-size:13px; }
+  .toast { position:fixed; bottom:70px; left:50%; transform:translateX(-50%); background:#1c2230; border:1px solid var(--acc); padding:10px 18px; border-radius:8px; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .toast.on { opacity:1; }
+</style>
+</head>
+<body>
+<div class="start" id="start">
+  <div class="card">
+    <h2>♠ Poker-<span>Analyse</span></h2>
+    <p id="startTxt">Wähle einmalig deinen Analyse-Ordner aus:<br><code>Bilder › Poker › Analyse</code><br>Das Tool nimmt dann automatisch den neuesten Monat.</p>
+    <button class="done-btn" id="pickBtn">Ordner auswählen</button>
+    <button class="done-btn" id="resumeBtn" style="display:none">Analyse öffnen</button>
+    <div class="err" id="startErr"></div>
+  </div>
+</div>
+
+<div class="app">
+  <header>
+    <h1>♠ POKER-<span>ANALYSE</span></h1>
+    <select id="month" title="Monat"></select>
+    <div class="stats" id="stats"></div>
+  </header>
+  <main>
+    <aside>
+      <div class="filters" id="filters">
+        <button data-f="all" class="on">Alle</button>
+        <button data-f="gut">✅ Gut</button>
+        <button data-f="knapp">🟡 Knapp</button>
+        <button data-f="fehler">❌ Fehler</button>
+      </div>
+      <label class="arch"><input type="checkbox" id="showDone"> Abgehakte Hände anzeigen</label>
+      <div id="list"></div>
+    </aside>
+    <section class="view">
+      <div class="imgwrap" id="imgwrap"><div class="empty" id="noImg">Keine Hand ausgewählt</div><img id="img" alt="" style="display:none"></div>
+      <div class="nav"><button id="prev">← Zurück</button><span id="pos">–</span><button id="next">Weiter →</button></div>
+    </section>
+    <section class="ana" id="ana"></section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Poker-Analyse – liest den Analyse-Ordner (ein Unterordner pro Monat, z. B. 2026-11).
+   Im Monatsordner liegen die Screenshots + analyse.json (von Claude geschrieben).
+   "Abhaken" verschiebt den Screenshot in den Unterordner "analysiert". */
+const DONE_DIR = "analysiert", DATA = "analyse.json";
+const V = { gut:"✅ Gut gespielt", knapp:"🟡 Knapp / vertretbar", fehler:"❌ Fehler" };
+const VR = { gut:"gut", knapp:"knapp", fehler:"Fehler" };
+let root = null, monthDir = null, data = { hands:{} }, items = [], view = [], cur = -1, filter = "all", imgUrl = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const isImg = n => /\.(png|jpe?g|webp)$/i.test(n);
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2200); }
+
+/* ---------- Ordner-Zugriff merken (IndexedDB) ---------- */
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open("poker-analyse", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kvGet(k) { try { const db = await idb(); return await new Promise(res => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function kvSet(k, v) { try { const db = await idb(); db.transaction("kv", "readwrite").objectStore("kv").put(v, k); } catch (e) {} }
+
+async function init() {
+  if (!window.showDirectoryPicker) {
+    $("#startTxt").innerHTML = "Dieses Tool braucht <b>Google Chrome</b> oder <b>Microsoft Edge</b>.<br>Rechtsklick auf die Datei → Öffnen mit → Chrome/Edge.";
+    $("#pickBtn").style.display = "none"; return;
+  }
+  const saved = await kvGet("root");
+  if (saved) {
+    root = saved;
+    const p = await root.queryPermission({ mode:"readwrite" });
+    if (p === "granted") return openRoot();
+    $("#startTxt").innerHTML = "Willkommen zurück! Ein Klick und es geht los.";
+    $("#resumeBtn").style.display = ""; $("#pickBtn").textContent = "Anderen Ordner wählen"; $("#pickBtn").style.opacity = ".7";
+  }
+}
+$("#pickBtn").onclick = async () => {
+  try { root = await showDirectoryPicker({ id:"poker-analyse", mode:"readwrite", startIn:"pictures" }); await kvSet("root", root); openRoot(); }
+  catch (e) { if (e.name !== "AbortError") $("#startErr").textContent = "Fehler: " + e.message; }
+};
+$("#resumeBtn").onclick = async () => {
+  try { if (await root.requestPermission({ mode:"readwrite" }) === "granted") openRoot(); else $("#startErr").textContent = "Zugriff wurde nicht erlaubt."; }
+  catch (e) { $("#startErr").textContent = "Fehler: " + e.message; }
+};
+
+/* ---------- Monate finden (neuester zuerst) ---------- */
+async function openRoot() {
+  const months = [];
+  for await (const [name, h] of root.entries()) if (h.kind === "directory" && /^\d{4}-\d{2}$/.test(name)) months.push(name);
+  // Ausgewählt wurde direkt ein Monatsordner? Dann den Elternordner nicht kennen → diesen Ordner selbst nutzen
+  if (!months.length && /^\d{4}-\d{2}$/.test(root.name)) { monthDir = root; $("#month").innerHTML = `<option>${esc(root.name)}</option>`; }
+  else if (!months.length) { $("#startErr").textContent = "In diesem Ordner gibt es keine Monatsordner (z. B. 2026-11). Bitte den Ordner „Analyse“ wählen."; return; }
+  else {
+    months.sort().reverse();
+    $("#month").innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join("");
+    monthDir = await root.getDirectoryHandle(months[0]);
+  }
+  $("#start").style.display = "none";
+  await loadMonth();
+}
+const monthLabel = m => { const [y, mo] = m.split("-"); return ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"][+mo - 1] + " " + y; };
+$("#month").onchange = async e => { monthDir = await root.getDirectoryHandle(e.target.value); cur = -1; await loadMonth(); };
+
+async function loadMonth() {
+  data = { hands:{} };
+  try { const f = await (await monthDir.getFileHandle(DATA)).getFile(); data = JSON.parse(await f.text()); data.hands = data.hands || {}; } catch (e) {}
+  items = [];
+  for await (const [name, h] of monthDir.entries()) if (h.kind === "file" && isImg(name)) items.push({ name, h, done:false });
+  try { const dd = await monthDir.getDirectoryHandle(DONE_DIR);
+    for await (const [name, h] of dd.entries()) if (h.kind === "file" && isImg(name)) items.push({ name, h, done:true }); } catch (e) {}
+  items.sort((a, b) => a.name.localeCompare(b.name));
+  renderStats(); applyFilter(true);
+}
+async function saveData() {
+  const w = await (await monthDir.getFileHandle(DATA, { create:true })).createWritable();
+  await w.write(JSON.stringify(data, null, 1)); await w.close();
+}
+
+/* ---------- Übersicht oben ---------- */
+function renderStats() {
+  const c = { gut:0, knapp:0, fehler:0 }, cats = {};
+  let open = 0, none = 0, done = 0;
+  for (const it of items) {
+    const a = data.hands[it.name];
+    if (a && a.verdict !== "gut" && a.category) cats[a.category] = (cats[a.category] || 0) + (a.verdict === "fehler" ? 2 : 1);   // Baustellen: ganzer Monat
+    if (it.done) { done++; continue; }   // Zahlen oben: nur noch offene Hände
+    open++;
+    if (!a) { none++; continue; }
+    c[a.verdict] = (c[a.verdict] || 0) + 1;
+  }
+  const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => `<b>${esc(x[0])}</b>`).join(" · ");
+  $("#stats").innerHTML =
+    `<span class="st"><b style="color:var(--gut)">${c.gut}</b>gut</span><span class="st"><b style="color:var(--knapp)">${c.knapp}</b>knapp</span>` +
+    `<span class="st"><b style="color:var(--fehler)">${c.fehler}</b>Fehler</span><span class="st"><b>${open}</b>offen</span>` +
+    `<span class="st" style="color:var(--mut)"><b>${done}</b>abgehakt</span>` +
+    (none ? `<span class="st" style="color:var(--knapp)"><b>${none}</b>noch ohne Analyse</span>` : "") +
+    (top ? `<span class="leaks">Deine häufigsten Baustellen: ${top}</span>` : "");
+}
+
+/* ---------- Liste + Filter ---------- */
+document.querySelectorAll("#filters button").forEach(b => b.onclick = () => {
+  filter = b.dataset.f; document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("on", x === b)); applyFilter(true); });
+$("#showDone").onchange = () => applyFilter(true);
+function applyFilter(reset) {
+  const keep = cur >= 0 && view[cur] ? view[cur].name : null;
+  view = items.filter(it => ($("#showDone").checked || !it.done) && (filter === "all" || (data.hands[it.name] || {}).verdict === filter));
+  const list = $("#list");
+  if (!view.length) {
+    list.innerHTML = `<div class="empty">${items.some(i => !i.done) || filter !== "all" ? "Keine Hände für diesen Filter." : "🎉 Alles abgehakt!<br>Neue Screenshots einfach in den Monatsordner legen und Claude schreiben: <i>„Analysiere meine neuen Hände“</i>."}</div>`;
+    cur = -1; show(); return;
+  }
+  list.innerHTML = view.map((it, i) => { const a = data.hands[it.name];
+    return `<div class="it${it.done ? " done" : ""}" data-i="${i}"><span class="dot ${a ? a.verdict : ""}"></span><div>` +
+      `<div class="t">${esc(a ? a.title : "Noch nicht analysiert")}</div><div class="m">${esc(a ? (a.cards + " · " + a.game) : it.name)}${it.done ? " · ✓ abgehakt" : ""}</div></div></div>`; }).join("");
+  list.querySelectorAll(".it").forEach(el => el.onclick = () => { cur = +el.dataset.i; show(); });
+  const k = keep ? view.findIndex(v => v.name === keep) : -1;
+  cur = k >= 0 ? k : (reset ? 0 : Math.min(cur, view.length - 1));
+  show();
+}
+
+/* ---------- Anzeige einer Hand ---------- */
+async function show() {
+  document.querySelectorAll("#list .it").forEach(el => el.classList.toggle("sel", +el.dataset.i === cur));
+  const sel = document.querySelector("#list .it.sel"); if (sel) sel.scrollIntoView({ block:"nearest" });
+  $("#pos").textContent = cur >= 0 ? `${cur + 1} / ${view.length}` : "–";
+  const it = view[cur], img = $("#img");
+  if (imgUrl) { URL.revokeObjectURL(imgUrl); imgUrl = null; }
+  if (!it) { img.style.display = "none"; $("#noImg").style.display = ""; $("#ana").innerHTML = ""; return; }
+  try { imgUrl = URL.createObjectURL(await it.h.getFile()); img.src = imgUrl; img.style.display = ""; $("#noImg").style.display = "none"; } catch (e) {}
+  $("#imgwrap").classList.remove("zoom");
+  const a = data.hands[it.name], ana = $("#ana");
+  if (!a) {
+    ana.innerHTML = `<div class="box"><h4>Noch nicht analysiert</h4>Diese Hand ist neu. Schreib Claude einfach:<br><b>„Analysiere meine neuen Hände“</b><br>– dann erscheint die Einschätzung hier.</div>
+      <div class="hint">Datei: ${esc(it.name)}</div>`; return;
+  }
+  ana.innerHTML = `
+    <div><span class="badge ${a.verdict}">${V[a.verdict] || a.verdict}</span></div>
+    <h2>${esc(a.title)}</h2>
+    <div class="meta"><span>Turnier</span><span>${esc(a.game)}</span><span>Hand</span><span>${esc(a.cards)}</span>
+      <span>Position</span><span>${esc(a.position)}</span><span>Stack</span><span>${esc(a.stack)}</span><span>Kategorie</span><span>${esc(a.category)}</span></div>
+    <div class="sum">${esc(a.summary)}</div>
+    <div class="box"><h4>Street für Street</h4>${(a.streets || []).map(s => `<div class="street ${s.rating}"><b>${esc(s.street)}${VR[s.rating] ? " · " + VR[s.rating] : ""}</b>${esc(s.text)}</div>`).join("")}</div>
+    <div class="box"><h4>Besser so</h4>${esc(a.better)}</div>
+    <div class="box take"><h4>Merksatz</h4>${esc(a.takeaway)}</div>
+    <div><div class="hint" style="margin-bottom:4px">Deine Notiz</div><textarea id="note" placeholder="z. B. Gegner war sehr aggressiv …">${esc(a.note || "")}</textarea></div>
+    ${it.done ? `<div class="hint">✓ Abgehakt am ${esc(a.doneAt || "")} – liegt im Unterordner „${DONE_DIR}“.</div>`
+              : `<button class="done-btn" id="doneBtn">✓ Verstanden – abhaken</button><div class="hint">Verschiebt den Screenshot in den Unterordner „${DONE_DIR}“. Taste: <b>A</b> · Blättern: <b>← →</b></div>`}`;
+  const note = $("#note"); let t;
+  note.oninput = () => { clearTimeout(t); t = setTimeout(async () => { a.note = note.value; try { await saveData(); } catch (e) { toast("Notiz konnte nicht gespeichert werden"); } }, 600); };
+  const db = $("#doneBtn"); if (db) db.onclick = markDone;
+}
+async function markDone() {
+  const it = view[cur]; if (!it || it.done) return;
+  const btn = $("#doneBtn"); if (btn) btn.disabled = true;
+  try {
+    const dd = await monthDir.getDirectoryHandle(DONE_DIR, { create:true });
+    let moved = false;
+    if (it.h.move) { try { await it.h.move(dd); moved = true; } catch (e) {} }
+    if (!moved) {   // Fallback: kopieren und Original entfernen
+      const f = await it.h.getFile(), nh = await dd.getFileHandle(it.name, { create:true }), w = await nh.createWritable();
+      await w.write(f); await w.close(); await monthDir.removeEntry(it.name);
+      it.h = nh;
+    } else it.h = await dd.getFileHandle(it.name);
+    it.done = true;
+    const a = data.hands[it.name]; if (a) { a.doneAt = new Date().toLocaleDateString("de-DE"); await saveData(); }
+    toast("✓ Abgehakt"); renderStats();
+    const idx = cur; applyFilter(false); if (!$("#showDone").checked) { cur = Math.min(idx, view.length - 1); show(); }
+  } catch (e) { toast("Fehler beim Verschieben: " + e.message); if (btn) btn.disabled = false; }
+}
+
+/* ---------- Bedienung ---------- */
+$("#prev").onclick = () => { if (cur > 0) { cur--; show(); } };
+$("#next").onclick = () => { if (cur < view.length - 1) { cur++; show(); } };
+$("#img").onclick = () => $("#imgwrap").classList.toggle("zoom");
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); $("#prev").click(); }
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); $("#next").click(); }
+  if (e.key.toLowerCase() === "a") markDone();
+});
+init();
+</script>
+</body>
+</html>

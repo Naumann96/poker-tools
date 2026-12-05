@@ -1,0 +1,7 @@
+# Screenshots und Analysen bleiben im Bilder-Ordner, nicht im Repo
+*.png
+*.jpg
+*.jpeg
+analyse.json
+analysiert/
+.claude/settings.local.json
