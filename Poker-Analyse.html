@@ -18,12 +18,7 @@
   .stats { display:flex; gap:10px; margin-left:auto; flex-wrap:wrap; align-items:center; }
   .st { padding:6px 12px; border-radius:6px; background:var(--pan2); border:1px solid var(--line); white-space:nowrap; }
   .st b { font-size:16px; margin-right:4px; }
-  main { display:grid; grid-template-columns:300px 6px 1fr 6px 528px; min-height:0; transition:grid-template-columns .2s; }
-  main.hide-left { grid-template-columns:0px 6px 1fr 6px 528px; }
-  main.hide-right { grid-template-columns:300px 6px 1fr 6px 0px; }
-  main.hide-left.hide-right { grid-template-columns:0px 6px 1fr 6px 0px; }
-  .divider { background:var(--line); cursor:pointer; position:relative; z-index:2; transition:background .15s; }
-  .divider:hover { background:var(--acc); }
+  main { display:grid; grid-template-columns:300px 1fr 528px; min-height:0; }
   /* Liste */
   aside { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; background:var(--pan); overflow:hidden; }
   .filters { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:12px; border-bottom:1px solid var(--line); }
@@ -106,12 +101,10 @@
       <label class="arch"><input type="checkbox" id="showDone"> Erledigte Hände anzeigen</label>
       <div id="list"></div>
     </aside>
-    <div class="divider" id="divLeft" title="Liste ein-/ausklappen"></div>
     <section class="view">
       <div class="imgwrap" id="imgwrap"><div class="empty" id="noImg">Keine Hand ausgewählt</div><img id="img" alt="" style="display:none"></div>
       <div class="nav"><button id="prev">← Zurück</button><span id="pos">–</span><button id="next">Weiter →</button></div>
     </section>
-    <div class="divider" id="divRight" title="Analyse ein-/ausklappen"></div>
     <section class="ana" id="ana"></section>
   </main>
 </div>
@@ -279,8 +272,6 @@ async function markDone() {
 $("#prev").onclick = () => { if (cur > 0) { cur--; show(); } };
 $("#next").onclick = () => { if (cur < view.length - 1) { cur++; show(); } };
 $("#img").onclick = () => $("#imgwrap").classList.toggle("fit");
-$("#divLeft").onclick = () => $("main").classList.toggle("hide-left");
-$("#divRight").onclick = () => $("main").classList.toggle("hide-right");
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
   if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); $("#prev").click(); }
