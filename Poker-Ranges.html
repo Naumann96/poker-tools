@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Preflop Charts · CreeD_XCVI</title>
+<style>
+  :root { --bg:#0b0d12; --pan:#12151d; --pan2:#181c26; --line:#252a36; --txt:#eef0f3; --mut:#8b93a3;
+    --acc:#00e1a8; --gut:#2fd27a; --knapp:#ffb547; --fehler:#ff5a5f;
+    --raise-bg:#143d31; --raise-txt:#00e1a8; --shove-bg:#3d3214; --shove-txt:#ffb547; --out:#13161e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:var(--bg); color:var(--txt); font:14px "Segoe UI",system-ui,sans-serif; }
+  button { font:inherit; cursor:pointer; }
+
+  .wrap { max-width:1120px; margin:0 auto; padding:16px 20px 40px; }
+  header { display:flex; align-items:center; gap:16px; padding-bottom:16px; border-bottom:1px solid var(--line); margin-bottom:16px; flex-wrap:wrap; }
+  header h1 { font:700 20px "Bahnschrift","Segoe UI",sans-serif; letter-spacing:.08em; }
+  header h1 span { color:var(--acc); }
+  .back { margin-left:auto; color:var(--mut); text-decoration:none; font-size:13px; }
+  .back:hover { color:var(--acc); }
+
+  /* Controls */
+  .controls { display:flex; flex-direction:column; gap:12px; margin-bottom:20px; }
+  .ctrl-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .ctrl-label { color:var(--mut); font-size:12px; letter-spacing:.1em; text-transform:uppercase; min-width:70px; }
+  .pills { display:flex; gap:4px; flex-wrap:wrap; }
+  .pills button { padding:7px 13px; border-radius:6px; border:1px solid var(--line); background:var(--pan2); color:var(--mut); font-size:13px; transition:all .15s; }
+  .pills button:hover { border-color:var(--acc); color:var(--txt); }
+  .pills button.on { background:var(--acc); color:#06231b; border-color:var(--acc); font-weight:600; }
+  .bb-pills button { min-width:40px; text-align:center; font-variant-numeric:tabular-nums; }
+
+  .main { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+
+  /* Grid */
+  .grid-wrap { flex:0 0 auto; }
+  .grid { display:grid; grid-template-columns:28px repeat(13,1fr); grid-template-rows:28px repeat(13,1fr); gap:2px; user-select:none; }
+  .grid-hdr { display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:var(--mut); }
+  .cell { width:44px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:4px;
+    font-size:11px; font-weight:600; letter-spacing:.02em; background:var(--out); color:#3a4050;
+    transition:background .12s, color .12s; cursor:default; border:1px solid transparent; }
+  .cell:hover { filter:brightness(1.3); }
+  .cell.pair { font-weight:700; }
+  .cell.raise { background:var(--raise-bg); color:var(--raise-txt); border-color:rgba(0,225,168,.18); }
+  .cell.shove { background:var(--shove-bg); color:var(--shove-txt); border-color:rgba(255,181,71,.18); }
+  .cell.call-in { background:var(--raise-bg); color:var(--raise-txt); border-color:rgba(0,225,168,.18); }
+  .legend { display:flex; gap:16px; margin-top:10px; font-size:11px; color:var(--mut); flex-wrap:wrap; }
+  .legend span { display:flex; align-items:center; gap:5px; }
+  .legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; }
+  .leg-raise::before { background:var(--raise-bg); border:1px solid rgba(0,225,168,.18); }
+  .leg-shove::before { background:var(--shove-bg); border:1px solid rgba(255,181,71,.18); }
+  .leg-fold::before { background:var(--out); border:1px solid var(--line); }
+  .leg-call::before { background:var(--raise-bg); border:1px solid rgba(0,225,168,.18); }
+
+  /* Sidebar */
+  .sidebar { flex:1; min-width:260px; max-width:380px; display:flex; flex-direction:column; gap:14px; }
+  .info-box { background:var(--pan); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .info-box h3 { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--mut); margin-bottom:10px; }
+  .stat-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #1a1e28; font-size:13px; }
+  .stat-row:last-child { border:none; }
+  .stat-val { font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat-val.raise-c { color:var(--raise-txt); }
+  .stat-val.shove-c { color:var(--shove-txt); }
+  .stat-val.total-c { color:var(--txt); }
+  .range-text { font-size:12px; line-height:1.6; color:var(--txt); word-break:break-word; background:var(--bg); border-radius:6px; padding:10px 12px; margin-top:4px; }
+  .range-text .rl { font-weight:600; font-size:11px; letter-spacing:.06em; }
+  .range-text .rl.r { color:var(--raise-txt); }
+  .range-text .rl.s { color:var(--shove-txt); }
+  .note { color:var(--mut); font-size:12px; line-height:1.6; margin-top:4px; }
+  .ctx { font-size:13px; line-height:1.5; color:var(--mut); margin-top:8px; padding:8px 10px; background:var(--bg); border-radius:6px; }
+
+  @media (max-width:800px) {
+    .cell { width:30px; height:26px; font-size:9px; }
+    .grid-hdr { font-size:10px; }
+    .grid { gap:1px; }
+    .sidebar { max-width:100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="index.html" style="color:var(--mut);text-decoration:none;font-size:18px" title="Zurück zur Übersicht">←</a>
+    <h1>⊞ PREFLOP-<span>CHARTS</span></h1>
+  </header>
+  <div class="controls">
+    <div class="ctrl-row">
+      <span class="ctrl-label">Ansicht</span>
+      <div class="pills" id="typePills"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label" id="posLabel">Position</span>
+      <div class="pills" id="posPills"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Stack</span>
+      <div class="pills bb-pills" id="bbPills"></div>
+      <span style="color:var(--mut);font-size:13px">BB</span>
+    </div>
+  </div>
+  <div class="main">
+    <div class="grid-wrap">
+      <div class="grid" id="grid"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="sidebar">
+      <div class="info-box">
+        <h3>Range-Info</h3>
+        <div id="stats"></div>
+        <div class="ctx" id="ctx"></div>
+      </div>
+      <div class="info-box">
+        <h3>Range-Notation</h3>
+        <div class="range-text" id="rangeText"></div>
+      </div>
+      <div class="info-box" id="notesBox">
+        <h3>Hinweise</h3>
+        <div class="note" id="notes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const R = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+const RI = {}; R.forEach((r,i) => RI[r]=i);
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ===== Range Parser ===== */
+function parseRange(str) {
+  const h = new Set();
+  if (!str) return h;
+  for (const raw of str.split(',')) {
+    const p = raw.trim(); if (!p) continue;
+    if (/nahezu|~\s*100|~\s*[89]\d\s*%/i.test(p)) { for (let r=0;r<13;r++) for (let c=0;c<13;c++) h.add(cn(r,c)); continue; }
+    const dm = p.match(/^([AKQJT2-9])([AKQJT2-9])([so])\s*[-–]\s*([AKQJT2-9])([AKQJT2-9])([so])$/);
+    if (dm) { const [,a,b,t,,d]=dm, hi=RI[a], l1=RI[b], l2=RI[d]; for (let i=Math.min(l1,l2);i<=Math.max(l1,l2);i++) h.add(R[hi]+R[i]+t); continue; }
+    const pm = p.match(/^([AKQJT2-9])\1(\+?)$/);
+    if (pm) { const idx=RI[pm[1]]; if(pm[2]==='+'){for(let i=idx;i>=0;i--)h.add(R[i]+R[i])}else h.add(R[idx]+R[idx]); continue; }
+    const hm = p.match(/^([AKQJT2-9])([AKQJT2-9])([so])(\+?)$/);
+    if (hm) { const hi=Math.min(RI[hm[1]],RI[hm[2]]),lo=Math.max(RI[hm[1]],RI[hm[2]]),t=hm[3],plus=hm[4]==='+';
+      if(plus){for(let i=lo;i>hi;i--)h.add(R[hi]+R[i]+t)}else h.add(R[hi]+R[lo]+t); continue; }
+  }
+  return h;
+}
+function cn(r,c) { if(r===c)return R[r]+R[c]; if(r<c)return R[r]+R[c]+'s'; return R[c]+R[r]+'o'; }
+function cc(h) { let n=0; for(const x of h){if(x.length===2)n+=6;else if(x.endsWith('s'))n+=4;else n+=12;} return n; }
+function setMinus(a,b) { const s=new Set(); for(const x of a) if(!b.has(x)) s.add(x); return s; }
+
+/* ===== Data ===== */
+const PF = { // Push/Fold shove ranges
+  UTG:{5:"22+, A2s+, A7o+, K9s+, KTo+, QTs+, JTs",8:"22+, A2s+, A9o+, KTs+, KJo+, QTs+, JTs",10:"44+, A2s+, ATo+, KTs+, KJo+, QJs",12:"55+, A7s+, ATo+, KTs+, KQo, QJs",15:"77+, A9s+, AJo+, KQs",20:"88+, ATs+, AQo+, KQs",25:"99+, AJs+, AQo+, KQs"},
+  UTG1:{5:"22+, A2s+, A5o+, K8s+, K9o+, Q9s+, QTo+, J9s+, JTo, T9s",8:"22+, A2s+, A8o+, K9s+, KTo+, QTs+, JTs",10:"33+, A2s+, A9o+, KTs+, KJo+, QTs+, JTs",12:"55+, A5s+, ATo+, KTs+, KJo+, QJs",15:"66+, A8s+, ATo+, KJs+, KQo",20:"88+, ATs+, AJo+, KQs",25:"88+, ATs+, AQo+, KQs"},
+  MP:{5:"22+, A2s+, A3o+, K6s+, K9o+, Q8s+, Q9o+, J8s+, J9o+, T8s+, T9o, 98s, 87s",8:"22+, A2s+, A7o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s",10:"22+, A2s+, A8o+, K9s+, KTo+, QTs+, QJo, JTs",12:"44+, A3s+, A9o+, KTs+, KJo+, QTs+, JTs",15:"55+, A7s+, ATo+, KJs+, KQo, QJs",20:"77+, A9s+, AJo+, KQs, KJs",25:"88+, ATs+, AJo+, KQs"},
+  HJ:{5:"22+, A2s+, A2o+, K2s+, K7o+, Q5s+, Q8o+, J7s+, J9o+, T7s+, T9o, 97s+, 87s, 76s",8:"22+, A2s+, A3o+, K5s+, K9o+, Q8s+, Q9o+, J8s+, JTo, T8s+, 98s",10:"22+, A2s+, A5o+, K7s+, K9o+, Q9s+, QTo+, J9s+, JTo, T9s, 98s",12:"33+, A2s+, A8o+, K9s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s",15:"44+, A5s+, A9o+, KTs+, KJo+, QTs+, JTs",20:"66+, A8s+, ATo+, KJs+, KQo, QJs",25:"77+, A9s+, AJo+, KQs, KJs"},
+  CO:{5:"22+, A2s+, A2o+, K2s+, K3o+, Q2s+, Q7o+, J5s+, J8o+, T6s+, T8o+, 96s+, 86s+, 75s+, 65s, 54s",8:"22+, A2s+, A2o+, K2s+, K7o+, Q5s+, Q8o+, J7s+, J9o+, T7s+, T9o, 97s+, 87s, 76s",10:"22+, A2s+, A2o+, K4s+, K8o+, Q7s+, Q9o+, J8s+, J9o+, T8s+, T9o, 97s+, 87s",12:"22+, A2s+, A3o+, K6s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",15:"33+, A2s+, A7o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s, 98s",20:"55+, A5s+, A9o+, KTs+, KJo+, QTs+, QJo, JTs, T9s",25:"66+, A7s+, ATo+, KTs+, KJo+, QTs+, JTs"},
+  BTN:{5:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q5o+, J4s+, J7o+, T5s+, T7o+, 95s+, 97o, 85s+, 86o+, 74s+, 64s+, 54s",8:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q5o+, J4s+, J7o+, T5s+, T7o+, 95s+, 97o, 85s+, 86o+, 74s+, 64s+, 54s",10:"22+, A2s+, A2o+, K2s+, K4o+, Q3s+, Q7o+, J5s+, J8o+, T6s+, T8o+, 96s+, 86s+, 75s+, 65s, 54s",12:"22+, A2s+, A2o+, K2s+, K6o+, Q5s+, Q8o+, J7s+, J9o+, T7s+, T9o, 96s+, 86s+, 76s, 65s",15:"22+, A2s+, A2o+, K3s+, K7o+, Q6s+, Q9o+, J7s+, J9o+, T7s+, T9o, 97s+, 87s, 76s",20:"33+, A2s+, A5o+, K6s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",25:"55+, A3s+, A8o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s, 98s"},
+  SB:{5:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q2o+, J2s+, J5o+, T2s+, T6o+, 93s+, 96o+, 83s+, 85o+, 73s+, 75o+, 63s+, 65o, 53s+, 43s",8:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q3o+, J2s+, J5o+, T3s+, T6o+, 94s+, 96o+, 84s+, 86o, 74s+, 64s+, 54s, 43s",10:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q4o+, J3s+, J7o+, T5s+, T7o+, 95s+, 97o, 85s+, 74s+, 64s+, 54s",12:"22+, A2s+, A2o+, K2s+, K3o+, Q3s+, Q6o+, J5s+, J8o+, T6s+, T8o+, 96s+, 86s+, 75s+, 65s, 54s",15:"22+, A2s+, A2o+, K2s+, K5o+, Q5s+, Q8o+, J7s+, J9o+, T7s+, T9o, 96s+, 86s+, 76s, 65s",20:"22+, A2s+, A3o+, K4s+, K8o+, Q7s+, Q9o+, J8s+, J9o+, T8s+, T9o, 97s+, 87s, 76s",25:"22+, A2s+, A5o+, K7s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s"}
+};
+const RFI = { // Open-Raise RFI ranges
+  UTG:{20:"88+, ATs+, AQo+, KQs",25:"99+, AJs+, AQo+, KQs",30:"99+, ATs+, AQo+, KQs",40:"99+, ATs+, AQo+, KQs, KJs"},
+  UTG1:{20:"77+, A9s+, ATo+, KQs, KJs",25:"88+, ATs+, AJo+, KQs",30:"88+, ATs+, AJo+, KQs, KJs",40:"88+, A9s+, AJo+, KQs, KJs, QJs"},
+  MP:{20:"66+, A7s+, ATo+, KTs+, KJo+, QJs",25:"77+, A9s+, AJo+, KQs, KJs",30:"77+, A8s+, ATo+, KTs+, KJo+, QTs+, JTs",40:"77+, A4s, A5s, A8s+, ATo+, KTs+, KJo+, QTs+, JTs"},
+  HJ:{20:"55+, A5s+, A9o+, KTs+, KJo+, QTs+, JTs",25:"66+, A7s+, ATo+, KTs+, KJo+, QTs+, JTs",30:"66+, A5s+, ATo+, KTs+, KJo+, QTs+, JTs",40:"66+, A2s+, A9o+, K9s+, KTo+, Q9s+, QJo, J9s+, JTo, T9s"},
+  CO:{20:"44+, A2s+, A7o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s, 98s",25:"55+, A3s+, A8o+, K9s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s, 98s",30:"55+, A2s+, A8o+, K9s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s, 98s",40:"55+, A2s+, A7o+, K7s+, K9o+, Q8s+, Q9o+, J8s+, J9o+, T8s+, T9o, 98s, 87s"},
+  BTN:{20:"33+, A2s+, A5o+, K6s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",25:"33+, A2s+, A5o+, K6s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",30:"22+, A2s+, A4o+, K5s+, K9o+, Q7s+, Q9o+, J8s+, J9o+, T8s+, T9o, 97s+, 87s, 76s",40:"22+, A2s+, A2o+, K4s+, K8o+, Q6s+, Q9o+, J7s+, J9o+, T7s+, T9o, 96s+, 86s+, 76s, 65s"},
+  SB:{20:"33+, A2s+, A5o+, K7s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",25:"44+, A2s+, A7o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T8s+, 98s",30:"22+, A2s+, A5o+, K7s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",40:"22+, A2s+, A5o+, K7s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s"}
+};
+// At 15 BB: hands strong enough to open-raise (plan: raise/call vs 3-bet)
+const RAISE15 = {
+  UTG:"TT+, AQs+, AKo", UTG1:"TT+, AQs+, AKo", MP:"TT+, AQs+, AKo",
+  HJ:"99+, AJs+, AQo+, KQs", CO:"88+, ATs+, AJo+, KQs",
+  BTN:"77+, ATs+, AJo+, KQs", SB:"88+, ATs+, AJo+, KQs"
+};
+const BB_DEF = { // BB Call vs Shove
+  UTG:{10:"99+, AQs+, AKo",15:"TT+, AQs+, AKo",20:"JJ+, AKs, AKo"},
+  UTG1:{10:"88+, AJs+, AQo+, KQs",15:"99+, AJs+, AKo",20:"TT+, AQs+, AKo"},
+  MP:{10:"77+, ATs+, AJo+, KQs",15:"88+, ATs+, AQo+, KQs",20:"TT+, AQs+, AKo"},
+  HJ:{10:"66+, A8s+, ATo+, KJs+, KQo, QJs",15:"77+, A9s+, AJo+, KQs, KJs",20:"99+, AJs+, AQo+, KQs"},
+  CO:{10:"55+, A5s+, A8o+, KTs+, KJo+, QTs+, JTs",15:"66+, A7s+, ATo+, KTs+, KJo+, QJs",20:"77+, A9s+, AJo+, KQs, KJs"},
+  BTN:{10:"33+, A2s+, A5o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s",15:"44+, A3s+, A8o+, K9s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s",20:"55+, A5s+, A9o+, KTs+, KJo+, QTs+, JTs"},
+  SB:{10:"22+, A2s+, A3o+, K5s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s",15:"33+, A2s+, A5o+, K7s+, KTo+, Q9s+, QTo+, J9s+, JTo, T8s+, 98s",20:"44+, A3s+, A7o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s"}
+};
+const BB_3B = { // BB Reshove vs Open
+  UTG:{15:"QQ+, AKs, AKo",20:"KK+, AKs"}, MP:{15:"TT+, AQs+, AKo",20:"QQ+, AKs, AKo"},
+  HJ:{15:"88+, AJs+, AQo+, KQs",20:"TT+, AQs+, AKo"}, CO:{15:"66+, A8s+, ATo+, KTs+, KJo+, QJs, JTs",20:"88+, ATs+, AJo+, KQs"},
+  BTN:{15:"44+, A2s+, A7o+, K9s+, KTo+, Q9s+, QTo+, J9s+, JTo, T8s+, 98s",20:"55+, A7s+, ATo+, KTs+, KJo+, QTs+, JTs"}
+};
+const SB_3B = { // SB Reshove vs Open
+  UTG:{15:"QQ+, AKs",20:"KK+, AKs"}, MP:{15:"JJ+, AKs, AKo",20:"QQ+, AKs, AKo"},
+  HJ:{15:"TT+, AQs+, AKo",20:"JJ+, AKs, AKo"}, CO:{15:"77+, ATs+, AJo+, KQs",20:"99+, AJs+, AQo+, KQs"},
+  BTN:{15:"55+, A5s+, A9o+, KTs+, KJo+, QTs+, QJo, JTs, T9s",20:"66+, A8s+, ATo+, KTs+, KJo+, QTs+, JTs"}
+};
+
+/* ===== View Definitions ===== */
+const VIEWS = {
+  "Preflop Action":{
+    posLabel:"Deine Position", positions:["UTG","UTG1","MP","HJ","CO","BTN","SB"],
+    bbs:[5,8,10,12,15,20,25,30,40], mode:"action",
+    notes:"Mit Antes ~10-15% breiter. 9-handed MTT-Richtwerte."
+  },
+  "BB Call vs Shove":{
+    posLabel:"Gegner shoved aus", positions:["UTG","UTG1","MP","HJ","CO","BTN","SB"],
+    bbs:[10,15,20], mode:"single",
+    notes:"Calling-Range aus dem BB gegen Shove. Effektive Stacks, mit Antes."
+  },
+  "BB Reshove":{
+    posLabel:"Gegner raist aus", positions:["UTG","MP","HJ","CO","BTN"],
+    bbs:[15,20], mode:"single",
+    notes:"All-In aus dem BB gegen Open-Raise (2-2.5x). Effektive Stacks."
+  },
+  "SB Reshove":{
+    posLabel:"Gegner raist aus", positions:["UTG","MP","HJ","CO","BTN"],
+    bbs:[15,20], mode:"single",
+    notes:"All-In aus dem SB gegen Open-Raise (2-2.5x). Effektive Stacks."
+  }
+};
+
+/* ===== State ===== */
+const viewNames = Object.keys(VIEWS);
+let curView = viewNames[0], curPos = "UTG", curBB = 25;
+
+/* ===== Action Calculator ===== */
+function getAction(pos, bb) {
+  if (curView === "Preflop Action") {
+    if (bb <= 12) return { raise:new Set(), shove:parseRange(PF[pos]?.[bb]||"") };
+    if (bb === 15) {
+      const total = parseRange(PF[pos]?.[15]||"");
+      const raise = parseRange(RAISE15[pos]||"");
+      return { raise, shove:setMinus(total,raise) };
+    }
+    // 20+ BB: raise = RFI, shove = hands in push/fold but not in RFI
+    const raise = parseRange(RFI[pos]?.[bb]||"");
+    const pf = parseRange(PF[pos]?.[bb]||PF[pos]?.[25]||"");
+    return { raise, shove: bb <= 25 ? setMinus(pf,raise) : new Set() };
+  }
+  // Single-color views
+  let str = "";
+  if (curView === "BB Call vs Shove") str = BB_DEF[pos]?.[bb]||"";
+  else if (curView === "BB Reshove") str = BB_3B[pos]?.[bb]||"";
+  else if (curView === "SB Reshove") str = SB_3B[pos]?.[bb]||"";
+  return { raise:parseRange(str), shove:new Set() };
+}
+
+/* ===== Context Text ===== */
+function ctxText(bb) {
+  if (curView !== "Preflop Action") {
+    if (curView.includes("Call")) return `Du sitzt im BB. ${curPos} geht All-In mit ${bb} BB effektiv. Wie reagierst du?`;
+    return `Du sitzt im ${curView.startsWith("SB")?"SB":"BB"}. ${curPos} raist auf 2-2.5x. Du hast ${bb} BB. Reshove oder Fold?`;
+  }
+  if (bb <= 10) return `Bei ${bb} BB: immer Shove oder Fold. Kein Open-Raise.`;
+  if (bb <= 12) return `Bei ${bb} BB: primaer Shove/Fold. Open-Raise nur in Ausnahmen.`;
+  if (bb === 15) return `Bei 15 BB: Premium open-raisen (Raise/Call vs 3-Bet), restliche Haende shoven.`;
+  if (bb === 20) return `Bei 20 BB: Standard Open-Raise. Vereinzelt Shove mit schwer spielbaren Haenden.`;
+  if (bb === 25) return `Bei 25 BB: Open-Raise 2-2.3 BB. Shove nur mit Haenden, die zu gut zum Folden aber schlecht postflop sind.`;
+  return `Bei ${bb}+ BB: vollstaendiges Open-Raise-Spiel auf 2.2-2.5 BB.`;
+}
+
+/* ===== UI ===== */
+function pills(el, items, active, cb) {
+  el.innerHTML = items.map(v => `<button class="${String(v)===String(active)?'on':''}" data-v="${v}">${v}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => cb(b.dataset.v));
+}
+
+function render() {
+  const v = VIEWS[curView];
+  if (!v.positions.includes(curPos)) curPos = v.positions[0];
+  if (!v.bbs.includes(curBB)) curBB = v.bbs[Math.min(v.bbs.length-1, Math.max(0, v.bbs.findIndex(b=>b>=curBB)))]; if (!v.bbs.includes(curBB)) curBB = v.bbs[v.bbs.length-1];
+
+  pills($('#typePills'), viewNames, curView, x => { curView=x; render(); });
+  $('#posLabel').textContent = v.posLabel;
+  pills($('#posPills'), v.positions, curPos, x => { curPos=x; render(); });
+  pills($('#bbPills'), v.bbs, curBB, x => { curBB=+x; render(); });
+
+  const { raise, shove } = getAction(curPos, curBB);
+  const isAction = v.mode === "action";
+
+  // Grid
+  let html = '<div class="grid-hdr"></div>';
+  for (let c=0;c<13;c++) html += `<div class="grid-hdr">${R[c]}</div>`;
+  for (let r=0;r<13;r++) {
+    html += `<div class="grid-hdr">${R[r]}</div>`;
+    for (let c=0;c<13;c++) {
+      const name = cn(r,c), pair = r===c;
+      const inR = raise.has(name), inS = shove.has(name);
+      let cls = "cell"; if (pair) cls += " pair";
+      if (isAction) { if (inR) cls += " raise"; else if (inS) cls += " shove"; }
+      else { if (inR) cls += " call-in"; }
+      html += `<div class="${cls}" title="${name}">${name}</div>`;
+    }
+  }
+  $('#grid').innerHTML = html;
+
+  // Legend
+  if (isAction) {
+    const hasShove = shove.size > 0;
+    $('#legend').innerHTML = `<span class="leg-raise">Open-Raise</span>${hasShove?'<span class="leg-shove">All-In Shove</span>':''}<span class="leg-fold">Fold</span>`;
+  } else {
+    const label = curView.includes("Call") ? "Call" : "All-In";
+    $('#legend').innerHTML = `<span class="leg-call">${label}</span><span class="leg-fold">Fold</span>`;
+  }
+
+  // Stats
+  const rc = cc(raise), sc = cc(shove), tc = rc + sc;
+  if (isAction && sc > 0) {
+    $('#stats').innerHTML =
+      `<div class="stat-row"><span>Open-Raise</span><span class="stat-val raise-c">${rc} Combos · ${(rc/1326*100).toFixed(1)}%</span></div>`+
+      `<div class="stat-row"><span>All-In Shove</span><span class="stat-val shove-c">${sc} Combos · ${(sc/1326*100).toFixed(1)}%</span></div>`+
+      `<div class="stat-row"><span>Gesamt spielbar</span><span class="stat-val total-c">${tc} Combos · ${(tc/1326*100).toFixed(1)}%</span></div>`;
+  } else {
+    const label = isAction ? "Open-Raise" : curView.includes("Call") ? "Call" : "All-In";
+    $('#stats').innerHTML = `<div class="stat-row"><span>${label}</span><span class="stat-val raise-c">${rc} Combos · ${(rc/1326*100).toFixed(1)}%</span></div>`;
+  }
+
+  // Context
+  $('#ctx').textContent = ctxText(curBB);
+
+  // Range text
+  if (isAction) {
+    const rfiStr = (RFI[curPos]?.[curBB]) || RAISE15[curPos] || "";
+    const pfStr = (PF[curPos]?.[curBB]) || "";
+    if (sc > 0) {
+      const raiseStr = curBB === 15 ? (RAISE15[curPos]||"") : (RFI[curPos]?.[curBB]||"");
+      $('#rangeText').innerHTML = `<div class="rl r">OPEN-RAISE</div>${esc(raiseStr)||"–"}<br><br><div class="rl s">ALL-IN SHOVE</div>${esc(pfStr)||"–"}<br><span style="color:var(--mut);font-size:11px">(Gesamte spielbare Range, Raise-Haende ausgenommen)</span>`;
+    } else if (curBB <= 12) {
+      $('#rangeText').innerHTML = `<div class="rl s">ALL-IN SHOVE</div>${esc(pfStr)||"–"}`;
+    } else {
+      $('#rangeText').innerHTML = `<div class="rl r">OPEN-RAISE</div>${esc(rfiStr)||"–"}`;
+    }
+  } else {
+    const str = curView==="BB Call vs Shove" ? (BB_DEF[curPos]?.[curBB]||"")
+      : curView==="BB Reshove" ? (BB_3B[curPos]?.[curBB]||"")
+      : (SB_3B[curPos]?.[curBB]||"");
+    $('#rangeText').textContent = str || "–";
+  }
+
+  // Notes
+  $('#notes').innerHTML = esc(v.notes).replace(/(\d+)[-–](\d+)/g,'<b>$1–$2</b>');
+}
+
+render();
+</script>
+</body>
+</html>

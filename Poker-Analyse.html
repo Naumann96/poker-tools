@@ -17,8 +17,6 @@
   .stats { display:flex; gap:10px; margin-left:auto; flex-wrap:wrap; align-items:center; }
   .st { padding:6px 12px; border-radius:6px; background:var(--pan2); border:1px solid var(--line); white-space:nowrap; }
   .st b { font-size:16px; margin-right:4px; }
-  .leaks { color:var(--mut); font-size:12px; max-width:520px; }
-  .leaks b { color:var(--knapp); font-weight:600; }
   main { display:grid; grid-template-columns:300px 1fr 440px; min-height:0; }
   /* Liste */
   aside { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; background:var(--pan); }
@@ -57,8 +55,8 @@
   .street b { display:block; font-size:12px; letter-spacing:.06em; margin-bottom:2px; }
   .take { border-color:var(--acc); background:rgba(0,225,168,.07); }
   .take h4 { color:var(--acc); }
-  textarea { width:100%; min-height:60px; resize:vertical; background:var(--bg); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
-  .done-btn { padding:12px; border-radius:8px; border:0; background:var(--acc); color:#06231b; font-weight:700; font-size:15px; }
+.done-btn { padding:12px; border-radius:8px; border:0; background:var(--acc); color:#06231b; font-weight:700; font-size:15px; cursor:pointer; }
+  #doneBtn { background:#2fd27a; }
   .done-btn:disabled { opacity:.5; cursor:default; }
   .hint { color:var(--mut); font-size:12px; line-height:1.5; }
   /* Start */
@@ -86,6 +84,7 @@
 
 <div class="app">
   <header>
+    <a href="index.html" style="color:var(--mut);text-decoration:none;font-size:18px" title="Zurück zur Übersicht">←</a>
     <h1>♠ POKER-<span>ANALYSE</span></h1>
     <select id="month" title="Monat"></select>
     <div class="stats" id="stats"></div>
@@ -98,7 +97,7 @@
         <button data-f="knapp">🟡 Knapp</button>
         <button data-f="fehler">❌ Fehler</button>
       </div>
-      <label class="arch"><input type="checkbox" id="showDone"> Abgehakte Hände anzeigen</label>
+      <label class="arch"><input type="checkbox" id="showDone"> Erledigte Hände anzeigen</label>
       <div id="list"></div>
     </aside>
     <section class="view">
@@ -187,23 +186,19 @@ async function saveData() {
 
 /* ---------- Übersicht oben ---------- */
 function renderStats() {
-  const c = { gut:0, knapp:0, fehler:0 }, cats = {};
-  let open = 0, none = 0, done = 0;
+  const c = { gut:0, knapp:0, fehler:0 };
+  let open = 0, none = 0;
   for (const it of items) {
-    const a = data.hands[it.name];
-    if (a && a.verdict !== "gut" && a.category) cats[a.category] = (cats[a.category] || 0) + (a.verdict === "fehler" ? 2 : 1);   // Baustellen: ganzer Monat
-    if (it.done) { done++; continue; }   // Zahlen oben: nur noch offene Hände
+    if (it.done) continue;
     open++;
+    const a = data.hands[it.name];
     if (!a) { none++; continue; }
     c[a.verdict] = (c[a.verdict] || 0) + 1;
   }
-  const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => `<b>${esc(x[0])}</b>`).join(" · ");
   $("#stats").innerHTML =
-    `<span class="st"><b style="color:var(--gut)">${c.gut}</b>gut</span><span class="st"><b style="color:var(--knapp)">${c.knapp}</b>knapp</span>` +
-    `<span class="st"><b style="color:var(--fehler)">${c.fehler}</b>Fehler</span><span class="st"><b>${open}</b>offen</span>` +
-    `<span class="st" style="color:var(--mut)"><b>${done}</b>abgehakt</span>` +
-    (none ? `<span class="st" style="color:var(--knapp)"><b>${none}</b>noch ohne Analyse</span>` : "") +
-    (top ? `<span class="leaks">Deine häufigsten Baustellen: ${top}</span>` : "");
+    `<span class="st"><b style="color:var(--gut)">${c.gut}</b>✅</span><span class="st"><b style="color:var(--knapp)">${c.knapp}</b>🟡</span>` +
+    `<span class="st"><b style="color:var(--fehler)">${c.fehler}</b>❌</span>` +
+    (none ? `<span style="border-left:1px solid var(--line);height:24px;margin:0 6px"></span><span class="st"><b style="color:#fff">${none}</b>🆕</span>` : "");
 }
 
 /* ---------- Liste + Filter ---------- */
@@ -251,12 +246,8 @@ async function show() {
     <div class="box"><h4>Street für Street</h4>${(a.streets || []).map(s => `<div class="street ${s.rating}"><b>${esc(s.street)}${VR[s.rating] ? " · " + VR[s.rating] : ""}</b>${esc(s.text)}</div>`).join("")}</div>
     <div class="box"><h4>Besser so</h4>${esc(a.better)}</div>
     <div class="box take"><h4>Merksatz</h4>${esc(a.takeaway)}</div>
-    <div><div class="hint" style="margin-bottom:4px">Deine Notiz</div><textarea id="note" placeholder="z. B. Gegner war sehr aggressiv …">${esc(a.note || "")}</textarea></div>
     ${it.done ? `<div class="hint">✓ Abgehakt am ${esc(a.doneAt || "")} – liegt im Unterordner „${DONE_DIR}“.</div>`
-              : `<button class="done-btn" id="doneBtn">✓ Verstanden – abhaken</button><div class="hint">Verschiebt den Screenshot in den Unterordner „${DONE_DIR}“. Taste: <b>A</b> · Blättern: <b>← →</b></div>`}`;
-  const note = $("#note"); let t;
-  note.oninput = () => { clearTimeout(t); t = setTimeout(async () => { a.note = note.value; try { await saveData(); } catch (e) { toast("Notiz konnte nicht gespeichert werden"); } }, 600); };
-  const db = $("#doneBtn"); if (db) db.onclick = markDone;
+              : `<button class=”done-btn” id=”doneBtn” onclick='markDone()'>✓ Erledigen</button>`}`;
 }
 async function markDone() {
   const it = view[cur]; if (!it || it.done) return;
