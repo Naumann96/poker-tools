@@ -252,7 +252,7 @@ async function show() {
     <div class=”box”><h4>Street für Street</h4>${(a.streets || []).map(s => `<div class=”street ${s.rating}”><b>${esc(s.street)}${VR[s.rating] ? “ · “ + VR[s.rating] : “”}</b>${esc(s.text)}</div>`).join(“”)}</div>
     ${a.takeaway ? `<div class=”box take”><h4>Merksatz</h4>${esc(a.takeaway)}</div>` : “”}
     ${it.done ? `<div class=”hint”>✓ Abgehakt am ${esc(a.doneAt || “”)} – liegt im Unterordner „${DONE_DIR}”.</div>`
-              : `<button class=”done-btn” id=”doneBtn” onclick='markDone()' title='Enter drücken zum Erledigen'>✓ Erledigen</button>`}`;
+              : `<button class=”done-btn” id=”doneBtn” onclick=markDone() title=Erledigen>✓ Erledigen</button>`}`;
 }
 async function markDone() {
   const it = view[cur]; if (!it || it.done) return;
