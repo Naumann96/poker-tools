@@ -2,28 +2,29 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Poker-Tools · CreeD_XCVI</title>
 <style>
   :root { --bg:#0b0d12; --pan:#12151d; --pan2:#181c26; --line:#252a36; --txt:#eef0f3; --mut:#8b93a3; --acc:#00e1a8; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html,body { height:100%; background:var(--bg); color:var(--txt); font:14px "Segoe UI",system-ui,sans-serif; }
-  .wrap { max-width:720px; margin:0 auto; padding:80px 20px; }
-  .head { text-align:center; margin-bottom:56px; }
-  .head h1 { font:700 24px "Bahnschrift","Segoe UI",sans-serif; letter-spacing:.1em; color:var(--txt); }
+  html,body { height:100%; background:var(--bg); color:var(--txt); font:18px "Segoe UI",system-ui,sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:80px 24px; }
+  .head { text-align:center; margin-bottom:64px; }
+  .head h1 { font:700 30px "Bahnschrift","Segoe UI",sans-serif; letter-spacing:.1em; color:var(--txt); }
   .head h1 span { color:var(--acc); }
-  .grid { display:flex; flex-direction:column; gap:1px; background:var(--line); border-radius:12px; overflow:hidden; }
-  a.card { display:flex; align-items:center; gap:16px; padding:18px 22px; background:var(--pan); text-decoration:none; color:var(--txt); transition:background .15s; }
+  .grid { display:flex; flex-direction:column; gap:1px; background:var(--line); border-radius:14px; overflow:hidden; }
+  a.card { display:flex; align-items:center; gap:20px; padding:24px 28px; background:var(--pan); text-decoration:none; color:var(--txt); transition:background .15s; }
   a.card:hover { background:var(--pan2); }
-  .card-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .card-icon { width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
   .card-icon.analyse { background:rgba(47,210,122,.12); color:#2fd27a; }
   .card-icon.charts { background:rgba(0,225,168,.12); color:var(--acc); }
   .card-icon.odds { background:rgba(255,181,71,.12); color:#ffb547; }
   .card-icon.session { background:rgba(130,140,255,.12); color:#828cff; }
   .card-icon.icm { background:rgba(255,90,95,.12); color:#ff5a5f; }
   .card-body { flex:1; min-width:0; }
-  .card-body h2 { font-size:15px; font-weight:600; margin-bottom:2px; }
-  .card-body p { color:var(--mut); font-size:12px; line-height:1.4; }
-  .card-arrow { color:var(--line); font-size:16px; transition:color .15s; }
+  .card-body h2 { font-size:18px; font-weight:600; margin-bottom:3px; }
+  .card-body p { color:var(--mut); font-size:14px; line-height:1.4; }
+  .card-arrow { color:var(--line); font-size:20px; transition:color .15s; }
   a.card:hover .card-arrow { color:var(--acc); }
   a.card.soon { pointer-events:none; }
   a.card.soon .card-body h2 { color:var(--mut); }
