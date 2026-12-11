@@ -163,7 +163,7 @@ async function openRoot() {
   for await (const [name, h] of root.entries()) if (h.kind === "directory" && /^\d{4}-\d{2}$/.test(name)) months.push(name);
   // Ausgewählt wurde direkt ein Monatsordner? Dann den Elternordner nicht kennen → diesen Ordner selbst nutzen
   if (!months.length && /^\d{4}-\d{2}$/.test(root.name)) { monthDir = root; $("#month").innerHTML = `<option>${esc(root.name)}</option>`; }
-  else if (!months.length) { $("#startErr").textContent = "In diesem Ordner gibt es keine Monatsordner (z. B. 2026-11). Bitte den Ordner „Analyse" wählen."; return; }
+  else if (!months.length) { $("#startErr").textContent = "In diesem Ordner gibt es keine Monatsordner (z. B. 2026-11). Bitte den Ordner Analyse wählen."; return; }
   else {
     months.sort().reverse();
     $("#month").innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join("");
@@ -216,7 +216,7 @@ function applyFilter(reset) {
   view = items.filter(it => ($("#showDone").checked || !it.done) && (filter === "all" || (data.hands[it.name] || {}).verdict === filter));
   const list = $("#list");
   if (!view.length) {
-    list.innerHTML = `<div class="empty">${items.some(i => !i.done) || filter !== "all" ? "Keine Hände für diesen Filter." : "🎉 Alles abgehakt!<br>Neue Screenshots einfach in den Monatsordner legen und Claude schreiben: <i>„Analysiere meine neuen Hände"</i>."}</div>`;
+    list.innerHTML = `<div class="empty">${items.some(i => !i.done) || filter !== "all" ? "Keine Hände für diesen Filter." : "🎉 Alles abgehakt!<br>Neue Screenshots einfach in den Monatsordner legen und Claude schreiben: <i>"Analysiere meine neuen Hände"</i>."}</div>`;
     cur = -1; show(); return;
   }
   list.innerHTML = view.map((it, i) => { const a = data.hands[it.name];
@@ -240,7 +240,7 @@ async function show() {
   $("#imgwrap").classList.remove("fit");
   const a = data.hands[it.name], ana = $("#ana");
   if (!a) {
-    ana.innerHTML = `<div class="box"><h4>Noch nicht analysiert</h4>Diese Hand ist neu. Schreib Claude einfach:<br><b>„Analysiere meine neuen Hände"</b><br>– dann erscheint die Einschätzung hier.</div>
+    ana.innerHTML = `<div class="box"><h4>Noch nicht analysiert</h4>Diese Hand ist neu. Schreib Claude einfach:<br><b>"Analysiere meine neuen Hände"</b><br>– dann erscheint die Einschätzung hier.</div>
       <div class="hint">Datei: ${esc(it.name)}</div>`; return;
   }
   ana.innerHTML = `
@@ -251,7 +251,7 @@ async function show() {
     <div class="box"><h4>Zusammenfassung</h4>${esc(a.summary)}</div>
     <div class="box"><h4>Street für Street</h4>${(a.streets || []).map(s => `<div class="street ${s.rating}"><b>${esc(s.street)}${VR[s.rating] ? " · " + VR[s.rating] : ""}</b>${esc(s.text)}</div>`).join("")}</div>
     ${a.takeaway ? `<div class="box take"><h4>Merksatz</h4>${esc(a.takeaway)}</div>` : ""}
-    ${it.done ? `<div class="hint">✓ Abgehakt am ${esc(a.doneAt || "")} – liegt im Unterordner „${DONE_DIR}".</div>`
+    ${it.done ? `<div class="hint">✓ Abgehakt am ${esc(a.doneAt || "")} – liegt im Unterordner "${DONE_DIR}".</div>`
               : `<button class="done-btn" id="doneBtn" onclick=markDone() title=Erledigen>✓ Erledigen</button>`}`;
 }
 async function markDone() {
