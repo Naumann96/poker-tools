@@ -17,8 +17,9 @@ Sprache für Antworten, Analysen und UI: **Deutsch**.
 ## Hand-Analyse: Wie es funktioniert
 1. Chris speichert nach dem Spielen Screenshots unsicherer Hände (GGPoker-Hand-Replayer) in
    `C:\Users\nauma\Pictures\Poker\Analyse\JJJJ-MM\` – ein Ordner pro Monat, z. B. `2026-12`.
-2. Claude analysiert neue Screenshots und schreibt die Ergebnisse in `analyse.json` **im selben
-   Monatsordner** (Befehl: `/analysiere`).
+2. Claude analysiert **nur neue Screenshots**, die noch nicht in `analyse.json` stehen (Befehl: `/analysiere`).
+   Bereits analysierte Hände werden nie erneut analysiert. ZIP-Dateien von GGPoker liefern Hand Histories,
+   aber nur Hände mit Screenshots werden analysiert.
 3. Chris öffnet die Hand-Analyse, wählt einmalig den Ordner `Analyse` und sieht:
    Liste mit Ampel | Screenshot | Einschätzung.
 4. „✓ Erledigen” (Button oder Taste A) verschiebt den Screenshot in `JJJJ-MM\analysiert\`.
