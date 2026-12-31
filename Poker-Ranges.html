@@ -4,151 +4,183 @@
 <meta charset="UTF-8">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Preflop Charts · CreeD_XCVI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0b0d12; --pan:#12151d; --pan2:#181c26; --line:#252a36; --txt:#eef0f3; --mut:#8b93a3;
-    --acc:#00e1a8; --gut:#2fd27a; --knapp:#ffb547; --fehler:#ff5a5f;
-    --raise-bg:#143d31; --raise-txt:#00e1a8; --shove-bg:#3d3214; --shove-txt:#ffb547; --out:#13161e; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html,body { height:100%; background:var(--bg); color:var(--txt); font:14px "Segoe UI",system-ui,sans-serif; }
-  button { font:inherit; cursor:pointer; }
+:root {
+  --bg:#0b0d12; --pan:#12151d; --pan2:#181c26; --line:#252a36;
+  --txt:#eef0f3; --mut:#8b93a3; --acc:#00e1a8;
+  --c-ai:#c0392b; --c-r:#e74c3c; --c-c:#2fd27a; --c-f:#232838;
+  --c-ai-t:#ffddd9; --c-r-t:#fff0ef; --c-c-t:#d5ffe8; --c-f-t:#8b93a3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font:14px/1.4 "Inter","Segoe UI",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 
-  .wrap { max-width:1120px; margin:0 auto; padding:16px 20px 40px; }
-  header { display:flex; align-items:center; gap:16px; padding-bottom:16px; border-bottom:1px solid var(--line); margin-bottom:16px; flex-wrap:wrap; }
-  header h1 { font:700 20px "Bahnschrift","Segoe UI",sans-serif; letter-spacing:.08em; }
-  header h1 span { color:var(--acc); }
-  .back { margin-left:auto; color:var(--mut); text-decoration:none; font-size:13px; }
-  .back:hover { color:var(--acc); }
+.wrap{max-width:1440px;margin:0 auto;padding:16px 20px 40px}
 
-  /* Controls */
-  .controls { display:flex; flex-direction:column; gap:12px; margin-bottom:20px; }
-  .ctrl-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .ctrl-label { color:var(--mut); font-size:12px; letter-spacing:.1em; text-transform:uppercase; min-width:70px; }
-  .pills { display:flex; gap:4px; flex-wrap:wrap; }
-  .pills button { padding:7px 13px; border-radius:6px; border:1px solid var(--line); background:var(--pan2); color:var(--mut); font-size:13px; transition:all .15s; }
-  .pills button:hover { border-color:var(--acc); color:var(--txt); }
-  .pills button.on { background:var(--acc); color:#06231b; border-color:var(--acc); font-weight:600; }
-  .bb-pills button { min-width:40px; text-align:center; font-variant-numeric:tabular-nums; }
+/* Header */
+header{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+header h1{font-weight:700;font-size:20px;letter-spacing:.08em}
+header h1 span{color:var(--acc)}
+.fmt-hint{font-size:12px;color:var(--mut);margin-left:auto;letter-spacing:.03em}
+.fmt-hint b{color:var(--txt)}
 
-  .main { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+/* BB Row */
+.bb-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.bb-label{color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.bb-pills{display:flex;gap:3px;flex-wrap:wrap}
+.bb-pills button{min-width:36px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--pan2);color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;text-align:center;transition:all .15s}
+.bb-pills button:hover{border-color:var(--acc);color:var(--txt)}
+.bb-pills button.on{background:var(--acc);color:#06231b;border-color:var(--acc);font-weight:700}
 
-  /* Grid */
-  .grid-wrap { flex:0 0 auto; }
-  .grid { display:grid; grid-template-columns:28px repeat(13,1fr); grid-template-rows:28px repeat(13,1fr); gap:2px; user-select:none; }
-  .grid-hdr { display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:var(--mut); }
-  .cell { width:44px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:4px;
-    font-size:11px; font-weight:600; letter-spacing:.02em; background:var(--out); color:#3a4050;
-    transition:background .12s, color .12s; cursor:default; border:1px solid transparent; }
-  .cell:hover { filter:brightness(1.3); }
-  .cell.pair { font-weight:700; }
-  .cell.raise { background:var(--raise-bg); color:var(--raise-txt); border-color:rgba(0,225,168,.18); }
-  .cell.shove { background:var(--shove-bg); color:var(--shove-txt); border-color:rgba(255,181,71,.18); }
-  .cell.call-in { background:var(--raise-bg); color:var(--raise-txt); border-color:rgba(0,225,168,.18); }
-  .legend { display:flex; gap:16px; margin-top:10px; font-size:11px; color:var(--mut); flex-wrap:wrap; }
-  .legend span { display:flex; align-items:center; gap:5px; }
-  .legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; }
-  .leg-raise::before { background:var(--raise-bg); border:1px solid rgba(0,225,168,.18); }
-  .leg-shove::before { background:var(--shove-bg); border:1px solid rgba(255,181,71,.18); }
-  .leg-fold::before { background:var(--out); border:1px solid var(--line); }
-  .leg-call::before { background:var(--raise-bg); border:1px solid rgba(0,225,168,.18); }
+/* Action Tree */
+.tree-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
+.tree-ctrls{display:flex;gap:4px;padding-top:8px;flex-shrink:0}
+.tree-ctrls button{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--pan);color:var(--mut);font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.tree-ctrls button:hover{border-color:var(--acc);color:var(--txt)}
+.tree-cards{display:flex;gap:6px;flex-wrap:nowrap}
 
-  /* Sidebar */
-  .sidebar { flex:1; min-width:260px; max-width:380px; display:flex; flex-direction:column; gap:14px; }
-  .info-box { background:var(--pan); border:1px solid var(--line); border-radius:10px; padding:16px; }
-  .info-box h3 { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--mut); margin-bottom:10px; }
-  .stat-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #1a1e28; font-size:13px; }
-  .stat-row:last-child { border:none; }
-  .stat-val { font-weight:700; font-variant-numeric:tabular-nums; }
-  .stat-val.raise-c { color:var(--raise-txt); }
-  .stat-val.shove-c { color:var(--shove-txt); }
-  .stat-val.total-c { color:var(--txt); }
-  .range-text { font-size:12px; line-height:1.6; color:var(--txt); word-break:break-word; background:var(--bg); border-radius:6px; padding:10px 12px; margin-top:4px; }
-  .range-text .rl { font-weight:600; font-size:11px; letter-spacing:.06em; }
-  .range-text .rl.r { color:var(--raise-txt); }
-  .range-text .rl.s { color:var(--shove-txt); }
-  .note { color:var(--mut); font-size:12px; line-height:1.6; margin-top:4px; }
-  .ctx { font-size:13px; line-height:1.5; color:var(--mut); margin-top:8px; padding:8px 10px; background:var(--bg); border-radius:6px; }
+/* Tree Card */
+.tc{background:var(--pan);border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-width:76px;text-align:center;transition:all .15s;cursor:pointer;flex-shrink:0}
+.tc:hover:not(.tc-folded):not(.tc-done){border-color:var(--acc)}
+.tc-active{border-color:var(--acc);background:#0a2920;box-shadow:0 0 16px rgba(0,225,168,.12)}
+.tc-folded{opacity:.3;cursor:default}
+.tc-acted{cursor:default}
+.tc-done{opacity:.5;cursor:default}
+.tc .tc-name{font-weight:700;font-size:13px;letter-spacing:.04em}
+.tc-active .tc-name{color:var(--acc)}
+.tc .tc-stack{font-size:11px;color:var(--mut);margin-top:2px}
+.tc .tc-badge{font-size:10px;font-weight:700;margin-top:4px;padding:2px 8px;border-radius:4px;display:inline-block}
+.tc .tc-acts{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.tc-btn{padding:5px 10px;border-radius:5px;font-size:11px;font-weight:600;border:1px solid;transition:all .12s}
+.tc-btn:hover{filter:brightness(1.35)}
+.tc-btn-fold{border-color:var(--line);background:var(--pan2);color:var(--mut)}
+.tc-btn-raise{border-color:rgba(231,76,60,.5);background:rgba(231,76,60,.12);color:var(--c-r-t)}
+.tc-btn-allin{border-color:rgba(192,57,43,.5);background:rgba(192,57,43,.12);color:var(--c-ai-t)}
+.tc-btn-call{border-color:rgba(47,210,122,.5);background:rgba(47,210,122,.1);color:var(--c-c-t)}
 
-  @media (max-width:800px) {
-    .cell { width:30px; height:26px; font-size:9px; }
-    .grid-hdr { font-size:10px; }
-    .grid { gap:1px; }
-    .sidebar { max-width:100%; }
-  }
+/* Main Layout */
+.main{display:flex;gap:24px;align-items:flex-start}
+
+/* Grid */
+.grid-wrap{flex:0 0 auto;position:relative}
+.grid{display:grid;grid-template-columns:24px repeat(13,1fr);grid-template-rows:24px repeat(13,1fr);gap:2px;user-select:none}
+.ghdr{display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;color:var(--mut)}
+.cell{position:relative;width:48px;height:48px;border-radius:3px;cursor:pointer;overflow:hidden;transition:filter .12s}
+.cell:hover{filter:brightness(1.3)}
+.cell.sel{outline:2px solid #fff;outline-offset:-1px;z-index:1}
+.cell .hl{position:absolute;top:3px;left:4px;z-index:2;font-size:10.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none;color:#fff}
+.cbars{display:flex;width:100%;height:100%}
+.cbar{height:100%}
+
+/* No Data Overlay */
+.nd-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(11,13,18,.75);border-radius:8px;z-index:5;pointer-events:none}
+.nd-msg{text-align:center;color:var(--mut);font-size:13px;padding:20px}
+
+/* Legend */
+.legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--mut);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px}
+.l-ai::before{background:var(--c-ai)} .l-r::before{background:var(--c-r)}
+.l-c::before{background:var(--c-c)} .l-f::before{background:var(--c-f)}
+
+/* Sidebar */
+.sidebar{flex:1;min-width:280px;max-width:400px;display:flex;flex-direction:column;gap:12px}
+.sb{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.sb h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.spot{font-size:13px;color:var(--mut);line-height:1.6}
+.spot b{color:var(--txt)}
+
+/* Action Bar + Tiles */
+.abar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-bottom:10px}
+.abar div{height:100%}
+.atiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.atile{border-radius:8px;padding:12px;text-align:center}
+.atile .at-pct{font-size:24px;font-weight:700}
+.atile .at-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+.atile .at-cnt{font-size:11px;margin-top:4px;opacity:.8}
+
+/* Hand Combos */
+.hc{display:flex;flex-wrap:wrap;gap:4px}
+.hc-chip{padding:4px 7px;border-radius:4px;font-size:11px;font-weight:600;color:#fff}
+.hc-info{margin-top:10px;font-size:12px;color:var(--mut);width:100%}
+
+/* Range Text */
+.rng{font-size:12px;line-height:1.6;color:var(--txt);word-break:break-word;background:var(--bg);border-radius:6px;padding:10px 12px;margin-top:4px}
+.rl{font-weight:600;font-size:11px;letter-spacing:.06em}
+.src-tag{display:inline-block;margin-top:6px;font-size:10px;color:var(--mut);background:var(--pan2);padding:3px 8px;border-radius:4px}
+
+/* Responsive */
+@media(max-width:960px){
+  .main{flex-direction:column}
+  .sidebar{max-width:100%}
+  .cell{width:34px;height:34px}
+  .cell .hl{font-size:8px;top:2px;left:2px}
+  .grid{gap:1px}
+  .ghdr{font-size:9px}
+  .tc{min-width:56px;padding:6px 8px}
+  .tc .tc-name{font-size:11px}
+  .tc .tc-acts{display:none}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a href="index.html" style="color:var(--mut);text-decoration:none;font-size:18px" title="Zurück zur Übersicht">←</a>
-    <h1>⊞ PREFLOP-<span>CHARTS</span></h1>
+    <a href="index.html" style="color:var(--mut);text-decoration:none;font-size:18px" title="Zur Uebersicht">&larr;</a>
+    <h1>&#8862; PREFLOP-<span>CHARTS</span></h1>
+    <div class="fmt-hint"><b>MTT</b> &middot; 8-max &middot; Ante 1 BB</div>
   </header>
-  <div class="controls">
-    <div class="ctrl-row">
-      <span class="ctrl-label">Ansicht</span>
-      <div class="pills" id="typePills"></div>
-    </div>
-    <div class="ctrl-row">
-      <span class="ctrl-label" id="posLabel">Position</span>
-      <div class="pills" id="posPills"></div>
-    </div>
-    <div class="ctrl-row">
-      <span class="ctrl-label">Stack</span>
-      <div class="pills bb-pills" id="bbPills"></div>
-      <span style="color:var(--mut);font-size:13px">BB</span>
-    </div>
+
+  <div class="bb-row">
+    <span class="bb-label">Stack</span>
+    <div class="bb-pills" id="bbPills"></div>
   </div>
+
+  <div class="tree-row">
+    <div class="tree-ctrls">
+      <button id="btnBack" title="Zurueck (Backspace)">&#8592;</button>
+      <button id="btnReset" title="Reset">&#8634;</button>
+    </div>
+    <div class="tree-cards" id="treeCards"></div>
+  </div>
+
   <div class="main">
     <div class="grid-wrap">
       <div class="grid" id="grid"></div>
       <div class="legend" id="legend"></div>
     </div>
-    <div class="sidebar">
-      <div class="info-box">
-        <h3>Range-Info</h3>
-        <div id="stats"></div>
-        <div class="ctx" id="ctx"></div>
-      </div>
-      <div class="info-box">
-        <h3>Range-Notation</h3>
-        <div class="range-text" id="rangeText"></div>
-      </div>
-      <div class="info-box" id="notesBox">
-        <h3>Hinweise</h3>
-        <div class="note" id="notes"></div>
-      </div>
-    </div>
+    <div class="sidebar" id="sidebar"></div>
   </div>
 </div>
 
 <script>
-const R = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
-const RI = {}; R.forEach((r,i) => RI[r]=i);
-const $ = s => document.querySelector(s);
-const esc = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+/* ===== Constants ===== */
+const R=['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+const RI={};R.forEach((r,i)=>RI[r]=i);
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const SUITS=['\u2660','\u2665','\u2666','\u2663'];
+const SUIT_HTML=[
+  '<span style="color:#a0b4c8">\u2660</span>',
+  '<span style="color:#e74c3c">\u2665</span>',
+  '<span style="color:#5b9bd5">\u2666</span>',
+  '<span style="color:#2fd27a">\u2663</span>'
+];
+const POS=['UTG','UTG1','MP','HJ','CO','BTN','SB','BB'];
+const PL={UTG:'UTG',UTG1:'UTG+1',MP:'MP',HJ:'HJ',CO:'CO',BTN:'BTN',SB:'SB',BB:'BB'};
+const ALL_BB=[5,8,10,12,15,18,20,25,30,35,40,50,60,80,100];
+const AM={
+  allin:{label:'All-In',cv:'--c-ai',tv:'--c-ai-t',cls:'l-ai',tileBg:'rgba(192,57,43,.2)'},
+  raise:{label:'Raise',cv:'--c-r',tv:'--c-r-t',cls:'l-r',tileBg:'rgba(231,76,60,.2)'},
+  call:{label:'Call',cv:'--c-c',tv:'--c-c-t',cls:'l-c',tileBg:'rgba(47,210,122,.15)'},
+  fold:{label:'Fold',cv:'--c-f',tv:'--c-f-t',cls:'l-f',tileBg:'rgba(42,48,69,.5)'}
+};
 
-/* ===== Range Parser ===== */
-function parseRange(str) {
-  const h = new Set();
-  if (!str) return h;
-  for (const raw of str.split(',')) {
-    const p = raw.trim(); if (!p) continue;
-    if (/nahezu|~\s*100|~\s*[89]\d\s*%/i.test(p)) { for (let r=0;r<13;r++) for (let c=0;c<13;c++) h.add(cn(r,c)); continue; }
-    const dm = p.match(/^([AKQJT2-9])([AKQJT2-9])([so])\s*[-–]\s*([AKQJT2-9])([AKQJT2-9])([so])$/);
-    if (dm) { const [,a,b,t,,d]=dm, hi=RI[a], l1=RI[b], l2=RI[d]; for (let i=Math.min(l1,l2);i<=Math.max(l1,l2);i++) h.add(R[hi]+R[i]+t); continue; }
-    const pm = p.match(/^([AKQJT2-9])\1(\+?)$/);
-    if (pm) { const idx=RI[pm[1]]; if(pm[2]==='+'){for(let i=idx;i>=0;i--)h.add(R[i]+R[i])}else h.add(R[idx]+R[idx]); continue; }
-    const hm = p.match(/^([AKQJT2-9])([AKQJT2-9])([so])(\+?)$/);
-    if (hm) { const hi=Math.min(RI[hm[1]],RI[hm[2]]),lo=Math.max(RI[hm[1]],RI[hm[2]]),t=hm[3],plus=hm[4]==='+';
-      if(plus){for(let i=lo;i>hi;i--)h.add(R[hi]+R[i]+t)}else h.add(R[hi]+R[lo]+t); continue; }
-  }
-  return h;
-}
-function cn(r,c) { if(r===c)return R[r]+R[c]; if(r<c)return R[r]+R[c]+'s'; return R[c]+R[r]+'o'; }
-function cc(h) { let n=0; for(const x of h){if(x.length===2)n+=6;else if(x.endsWith('s'))n+=4;else n+=12;} return n; }
-function setMinus(a,b) { const s=new Set(); for(const x of a) if(!b.has(x)) s.add(x); return s; }
-
-/* ===== Data ===== */
-const PF = { // Push/Fold shove ranges
+/* ===== Range Data ===== */
+const PF={
   UTG:{5:"22+, A2s+, A7o+, K9s+, KTo+, QTs+, JTs",8:"22+, A2s+, A9o+, KTs+, KJo+, QTs+, JTs",10:"44+, A2s+, ATo+, KTs+, KJo+, QJs",12:"55+, A7s+, ATo+, KTs+, KQo, QJs",15:"77+, A9s+, AJo+, KQs",20:"88+, ATs+, AQo+, KQs",25:"99+, AJs+, AQo+, KQs"},
   UTG1:{5:"22+, A2s+, A5o+, K8s+, K9o+, Q9s+, QTo+, J9s+, JTo, T9s",8:"22+, A2s+, A8o+, K9s+, KTo+, QTs+, JTs",10:"33+, A2s+, A9o+, KTs+, KJo+, QTs+, JTs",12:"55+, A5s+, ATo+, KTs+, KJo+, QJs",15:"66+, A8s+, ATo+, KJs+, KQo",20:"88+, ATs+, AJo+, KQs",25:"88+, ATs+, AQo+, KQs"},
   MP:{5:"22+, A2s+, A3o+, K6s+, K9o+, Q8s+, Q9o+, J8s+, J9o+, T8s+, T9o, 98s, 87s",8:"22+, A2s+, A7o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s",10:"22+, A2s+, A8o+, K9s+, KTo+, QTs+, QJo, JTs",12:"44+, A3s+, A9o+, KTs+, KJo+, QTs+, JTs",15:"55+, A7s+, ATo+, KJs+, KQo, QJs",20:"77+, A9s+, AJo+, KQs, KJs",25:"88+, ATs+, AJo+, KQs"},
@@ -157,7 +189,7 @@ const PF = { // Push/Fold shove ranges
   BTN:{5:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q5o+, J4s+, J7o+, T5s+, T7o+, 95s+, 97o, 85s+, 86o+, 74s+, 64s+, 54s",8:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q5o+, J4s+, J7o+, T5s+, T7o+, 95s+, 97o, 85s+, 86o+, 74s+, 64s+, 54s",10:"22+, A2s+, A2o+, K2s+, K4o+, Q3s+, Q7o+, J5s+, J8o+, T6s+, T8o+, 96s+, 86s+, 75s+, 65s, 54s",12:"22+, A2s+, A2o+, K2s+, K6o+, Q5s+, Q8o+, J7s+, J9o+, T7s+, T9o, 96s+, 86s+, 76s, 65s",15:"22+, A2s+, A2o+, K3s+, K7o+, Q6s+, Q9o+, J7s+, J9o+, T7s+, T9o, 97s+, 87s, 76s",20:"33+, A2s+, A5o+, K6s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",25:"55+, A3s+, A8o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s, 98s"},
   SB:{5:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q2o+, J2s+, J5o+, T2s+, T6o+, 93s+, 96o+, 83s+, 85o+, 73s+, 75o+, 63s+, 65o, 53s+, 43s",8:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q3o+, J2s+, J5o+, T3s+, T6o+, 94s+, 96o+, 84s+, 86o, 74s+, 64s+, 54s, 43s",10:"22+, A2s+, A2o+, K2s+, K2o+, Q2s+, Q4o+, J3s+, J7o+, T5s+, T7o+, 95s+, 97o, 85s+, 74s+, 64s+, 54s",12:"22+, A2s+, A2o+, K2s+, K3o+, Q3s+, Q6o+, J5s+, J8o+, T6s+, T8o+, 96s+, 86s+, 75s+, 65s, 54s",15:"22+, A2s+, A2o+, K2s+, K5o+, Q5s+, Q8o+, J7s+, J9o+, T7s+, T9o, 96s+, 86s+, 76s, 65s",20:"22+, A2s+, A3o+, K4s+, K8o+, Q7s+, Q9o+, J8s+, J9o+, T8s+, T9o, 97s+, 87s, 76s",25:"22+, A2s+, A5o+, K7s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s"}
 };
-const RFI = { // Open-Raise RFI ranges
+const RFI={
   UTG:{20:"88+, ATs+, AQo+, KQs",25:"99+, AJs+, AQo+, KQs",30:"99+, ATs+, AQo+, KQs",40:"99+, ATs+, AQo+, KQs, KJs"},
   UTG1:{20:"77+, A9s+, ATo+, KQs, KJs",25:"88+, ATs+, AJo+, KQs",30:"88+, ATs+, AJo+, KQs, KJs",40:"88+, A9s+, AJo+, KQs, KJs, QJs"},
   MP:{20:"66+, A7s+, ATo+, KTs+, KJo+, QJs",25:"77+, A9s+, AJo+, KQs, KJs",30:"77+, A8s+, ATo+, KTs+, KJo+, QTs+, JTs",40:"77+, A4s, A5s, A8s+, ATo+, KTs+, KJo+, QTs+, JTs"},
@@ -166,13 +198,8 @@ const RFI = { // Open-Raise RFI ranges
   BTN:{20:"33+, A2s+, A5o+, K6s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",25:"33+, A2s+, A5o+, K6s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",30:"22+, A2s+, A4o+, K5s+, K9o+, Q7s+, Q9o+, J8s+, J9o+, T8s+, T9o, 97s+, 87s, 76s",40:"22+, A2s+, A2o+, K4s+, K8o+, Q6s+, Q9o+, J7s+, J9o+, T7s+, T9o, 96s+, 86s+, 76s, 65s"},
   SB:{20:"33+, A2s+, A5o+, K7s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",25:"44+, A2s+, A7o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T8s+, 98s",30:"22+, A2s+, A5o+, K7s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s",40:"22+, A2s+, A5o+, K7s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s, 87s"}
 };
-// At 15 BB: hands strong enough to open-raise (plan: raise/call vs 3-bet)
-const RAISE15 = {
-  UTG:"TT+, AQs+, AKo", UTG1:"TT+, AQs+, AKo", MP:"TT+, AQs+, AKo",
-  HJ:"99+, AJs+, AQo+, KQs", CO:"88+, ATs+, AJo+, KQs",
-  BTN:"77+, ATs+, AJo+, KQs", SB:"88+, ATs+, AJo+, KQs"
-};
-const BB_DEF = { // BB Call vs Shove
+const RAISE15={UTG:"TT+, AQs+, AKo",UTG1:"TT+, AQs+, AKo",MP:"TT+, AQs+, AKo",HJ:"99+, AJs+, AQo+, KQs",CO:"88+, ATs+, AJo+, KQs",BTN:"77+, ATs+, AJo+, KQs",SB:"88+, ATs+, AJo+, KQs"};
+const BB_DEF={
   UTG:{10:"99+, AQs+, AKo",15:"TT+, AQs+, AKo",20:"JJ+, AKs, AKo"},
   UTG1:{10:"88+, AJs+, AQo+, KQs",15:"99+, AJs+, AKo",20:"TT+, AQs+, AKo"},
   MP:{10:"77+, ATs+, AJo+, KQs",15:"88+, ATs+, AQo+, KQs",20:"TT+, AQs+, AKo"},
@@ -181,163 +208,294 @@ const BB_DEF = { // BB Call vs Shove
   BTN:{10:"33+, A2s+, A5o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s",15:"44+, A3s+, A8o+, K9s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s",20:"55+, A5s+, A9o+, KTs+, KJo+, QTs+, JTs"},
   SB:{10:"22+, A2s+, A3o+, K5s+, K9o+, Q8s+, QTo+, J8s+, JTo, T8s+, 98s",15:"33+, A2s+, A5o+, K7s+, KTo+, Q9s+, QTo+, J9s+, JTo, T8s+, 98s",20:"44+, A3s+, A7o+, K8s+, KTo+, Q9s+, QTo+, J9s+, JTo, T9s"}
 };
-const BB_3B = { // BB Reshove vs Open
-  UTG:{15:"QQ+, AKs, AKo",20:"KK+, AKs"}, MP:{15:"TT+, AQs+, AKo",20:"QQ+, AKs, AKo"},
-  HJ:{15:"88+, AJs+, AQo+, KQs",20:"TT+, AQs+, AKo"}, CO:{15:"66+, A8s+, ATo+, KTs+, KJo+, QJs, JTs",20:"88+, ATs+, AJo+, KQs"},
+const BB_3B={
+  UTG:{15:"QQ+, AKs, AKo",20:"KK+, AKs"},MP:{15:"TT+, AQs+, AKo",20:"QQ+, AKs, AKo"},
+  HJ:{15:"88+, AJs+, AQo+, KQs",20:"TT+, AQs+, AKo"},CO:{15:"66+, A8s+, ATo+, KTs+, KJo+, QJs, JTs",20:"88+, ATs+, AJo+, KQs"},
   BTN:{15:"44+, A2s+, A7o+, K9s+, KTo+, Q9s+, QTo+, J9s+, JTo, T8s+, 98s",20:"55+, A7s+, ATo+, KTs+, KJo+, QTs+, JTs"}
 };
-const SB_3B = { // SB Reshove vs Open
-  UTG:{15:"QQ+, AKs",20:"KK+, AKs"}, MP:{15:"JJ+, AKs, AKo",20:"QQ+, AKs, AKo"},
-  HJ:{15:"TT+, AQs+, AKo",20:"JJ+, AKs, AKo"}, CO:{15:"77+, ATs+, AJo+, KQs",20:"99+, AJs+, AQo+, KQs"},
+const SB_3B={
+  UTG:{15:"QQ+, AKs",20:"KK+, AKs"},MP:{15:"JJ+, AKs, AKo",20:"QQ+, AKs, AKo"},
+  HJ:{15:"TT+, AQs+, AKo",20:"JJ+, AKs, AKo"},CO:{15:"77+, ATs+, AJo+, KQs",20:"99+, AJs+, AQo+, KQs"},
   BTN:{15:"55+, A5s+, A9o+, KTs+, KJo+, QTs+, QJo, JTs, T9s",20:"66+, A8s+, ATo+, KTs+, KJo+, QTs+, JTs"}
 };
 
-/* ===== View Definitions ===== */
-const VIEWS = {
-  "Preflop Action":{
-    posLabel:"Deine Position", positions:["UTG","UTG1","MP","HJ","CO","BTN","SB"],
-    bbs:[5,8,10,12,15,20,25,30,40], mode:"action",
-    notes:"Mit Antes ~10-15% breiter. 9-handed MTT-Richtwerte."
-  },
-  "BB Call vs Shove":{
-    posLabel:"Gegner shoved aus", positions:["UTG","UTG1","MP","HJ","CO","BTN","SB"],
-    bbs:[10,15,20], mode:"single",
-    notes:"Calling-Range aus dem BB gegen Shove. Effektive Stacks, mit Antes."
-  },
-  "BB Reshove":{
-    posLabel:"Gegner raist aus", positions:["UTG","MP","HJ","CO","BTN"],
-    bbs:[15,20], mode:"single",
-    notes:"All-In aus dem BB gegen Open-Raise (2-2.5x). Effektive Stacks."
-  },
-  "SB Reshove":{
-    posLabel:"Gegner raist aus", positions:["UTG","MP","HJ","CO","BTN"],
-    bbs:[15,20], mode:"single",
-    notes:"All-In aus dem SB gegen Open-Raise (2-2.5x). Effektive Stacks."
+/* ===== Range Parser ===== */
+function parseRange(str){
+  const h=new Set();if(!str)return h;
+  for(const raw of str.split(',')){
+    const p=raw.trim();if(!p)continue;
+    if(/nahezu|~\s*100|~\s*[89]\d\s*%/i.test(p)){for(let r=0;r<13;r++)for(let c=0;c<13;c++)h.add(cn(r,c));continue}
+    const dm=p.match(/^([AKQJT2-9])([AKQJT2-9])([so])\s*[-\u2013]\s*([AKQJT2-9])([AKQJT2-9])([so])$/);
+    if(dm){const[,a,b,t,,d]=dm,hi=RI[a],l1=RI[b],l2=RI[d];for(let i=Math.min(l1,l2);i<=Math.max(l1,l2);i++)h.add(R[hi]+R[i]+t);continue}
+    const pm=p.match(/^([AKQJT2-9])\1(\+?)$/);
+    if(pm){const idx=RI[pm[1]];if(pm[2]==='+'){for(let i=idx;i>=0;i--)h.add(R[i]+R[i])}else h.add(R[idx]+R[idx]);continue}
+    const hm=p.match(/^([AKQJT2-9])([AKQJT2-9])([so])(\+?)$/);
+    if(hm){const hi=Math.min(RI[hm[1]],RI[hm[2]]),lo=Math.max(RI[hm[1]],RI[hm[2]]),t=hm[3],plus=hm[4]==='+';
+      if(plus){for(let i=lo;i>hi;i--)h.add(R[hi]+R[i]+t)}else h.add(R[hi]+R[lo]+t);continue}
   }
-};
+  return h;
+}
+function cn(r,c){if(r===c)return R[r]+R[c];if(r<c)return R[r]+R[c]+'s';return R[c]+R[r]+'o'}
+function combosOf(n){if(n.length===2)return 6;return n.endsWith('s')?4:12}
+function setMinus(a,b){const s=new Set();for(const x of a)if(!b.has(x))s.add(x);return s}
+
+/* ===== Frequency Builder ===== */
+function buildFreq(view,pos,bb){
+  const freq={};
+  for(let r=0;r<13;r++)for(let c=0;c<13;c++){const n=cn(r,c);freq[n]={allin:0,raise:0,call:0,fold:100}}
+  if(view==='open'){
+    if(bb<=12){const s=parseRange(PF[pos]?.[bb]||'');for(const h of s)freq[h]={allin:100,raise:0,call:0,fold:0}}
+    else if(bb===15){const tot=parseRange(PF[pos]?.[15]||''),ra=parseRange(RAISE15[pos]||'');for(const h of ra)freq[h]={allin:0,raise:100,call:0,fold:0};for(const h of setMinus(tot,ra))freq[h]={allin:100,raise:0,call:0,fold:0}}
+    else if(bb<=25){const ra=parseRange(RFI[pos]?.[bb]||''),pf=parseRange(PF[pos]?.[bb]||PF[pos]?.[25]||'');for(const h of ra)freq[h]={allin:0,raise:100,call:0,fold:0};for(const h of setMinus(pf,ra))freq[h]={allin:100,raise:0,call:0,fold:0}}
+    else{const ra=parseRange(RFI[pos]?.[bb]||RFI[pos]?.[40]||'');for(const h of ra)freq[h]={allin:0,raise:100,call:0,fold:0}}
+  }else if(view==='bb_call'){
+    const c=parseRange(BB_DEF[pos]?.[bb]||'');for(const h of c)freq[h]={allin:0,raise:0,call:100,fold:0}
+  }else if(view==='bb_reshove'){
+    const s=parseRange(BB_3B[pos]?.[bb]||'');for(const h of s)freq[h]={allin:100,raise:0,call:0,fold:0}
+  }else if(view==='sb_reshove'){
+    const s=parseRange(SB_3B[pos]?.[bb]||'');for(const h of s)freq[h]={allin:100,raise:0,call:0,fold:0}
+  }
+  return freq;
+}
+function hasActs(freq){for(const n in freq){const f=freq[n];if(f.allin>0||f.raise>0||f.call>0)return true}return false}
+
+/* ===== Combo Generation ===== */
+function getHandCombos(name){
+  const c=[];
+  if(name.length===2){const r=name[0];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)c.push(r+SUITS[i]+r+SUITS[j])}
+  else if(name.endsWith('s')){const a=name[0],b=name[1];for(let i=0;i<4;i++)c.push(a+SUITS[i]+b+SUITS[i])}
+  else{const a=name[0],b=name[1];for(let i=0;i<4;i++)for(let j=0;j<4;j++){if(i!==j)c.push(a+SUITS[i]+b+SUITS[j])}}
+  return c;
+}
+function comboHTML(c){return c.replace(/[\u2660\u2665\u2666\u2663]/g,s=>{const i=SUITS.indexOf(s);return i>=0?SUIT_HTML[i]:s})}
+
+/* ===== Range Notation ===== */
+function buildRangeNotation(freq,action){
+  const hands=[];for(let r=0;r<13;r++)for(let c=0;c<13;c++){const n=cn(r,c);if(freq[n][action]>0)hands.push(n)}
+  if(!hands.length)return'';
+  const pairs=[],suited=[],offsuit=[];
+  for(const h of hands){if(h.length===2)pairs.push(h);else if(h.endsWith('s'))suited.push(h);else offsuit.push(h)}
+  const parts=[];
+  if(pairs.length)parts.push(compGrp(pairs,''));
+  if(suited.length)parts.push(compGrp(suited,'s'));
+  if(offsuit.length)parts.push(compGrp(offsuit,'o'));
+  return parts.join(', ');
+}
+function compGrp(hands,suf){
+  if(suf===''){const idxs=hands.map(h=>RI[h[0]]).sort((a,b)=>a-b);return compIdx(idxs,i=>R[i]+R[i],'+')}
+  const groups={};for(const h of hands){const hi=h[0];if(!groups[hi])groups[hi]=[];groups[hi].push(RI[h[1]])}
+  const parts=[];for(const hi of R){if(!groups[hi])continue;const idxs=groups[hi].sort((a,b)=>a-b);parts.push(compIdx(idxs,i=>hi+R[i]+suf,'+',RI[hi]))}
+  return parts.join(', ');
+}
+function compIdx(idxs,fmt,pc,min){
+  if(!idxs.length)return'';const s=min!==undefined?min+1:0;
+  let cons=true;for(let i=0;i<idxs.length;i++)if(idxs[i]!==s+i){cons=false;break}
+  if(cons&&idxs.length>1)return fmt(idxs[idxs.length-1])+pc;
+  return idxs.map(i=>fmt(i)).join(', ');
+}
 
 /* ===== State ===== */
-const viewNames = Object.keys(VIEWS);
-let curView = viewNames[0], curPos = "UTG", curBB = 25;
+let curBB=20, hist=[], selHand=null;
 
-/* ===== Action Calculator ===== */
-function getAction(pos, bb) {
-  if (curView === "Preflop Action") {
-    if (bb <= 12) return { raise:new Set(), shove:parseRange(PF[pos]?.[bb]||"") };
-    if (bb === 15) {
-      const total = parseRange(PF[pos]?.[15]||"");
-      const raise = parseRange(RAISE15[pos]||"");
-      return { raise, shove:setMinus(total,raise) };
+function getState(){
+  const idx=hist.length;
+  if(idx>=8)return{done:true};
+  const ap=POS[idx];
+  const fnf=hist.find(h=>h.act!=='fold');
+
+  // Open spot – all prior folded
+  if(!fnf){
+    if(ap==='BB')return{done:true,walk:true};
+    const freq=buildFreq('open',ap,curBB);
+    const hd=hasActs(freq);
+    const acts=[{id:'fold',label:'Fold',btn:'tc-btn-fold'}];
+    if(Object.values(freq).some(f=>f.raise>0))acts.push({id:'raise',label:'Raise 2.2',btn:'tc-btn-raise'});
+    if(Object.values(freq).some(f=>f.allin>0))acts.push({id:'allin',label:'Allin '+curBB,btn:'tc-btn-allin'});
+    const spot=`<b>${PL[ap]}</b> eroeffnet &middot; Alle davor gefoldet &middot; Pot ~2.5 BB`;
+    return{done:false,ap,freq,acts,spot,hd,src:curBB<=15?'manuell (Push/Fold)':'manuell (RFI)'};
+  }
+
+  // Someone acted
+  const rp=fnf.pos, ra=fnf.act;
+  if(ra==='allin'){
+    if(ap==='BB'){
+      const freq=buildFreq('bb_call',rp,curBB);const hd=hasActs(freq);
+      const potBB=curBB+2.5, odds=((curBB-1)/potBB*100).toFixed(1);
+      const spot=`<b>${PL[rp]}</b> shoved ${curBB} BB &rarr; <b>BB</b> entscheidet<br>Pot ~${potBB.toFixed(1)} BB &middot; Pot Odds: <b>${odds}%</b>`;
+      return{done:false,ap,freq,acts:[{id:'call',label:'Call',btn:'tc-btn-call'},{id:'fold',label:'Fold',btn:'tc-btn-fold'}],spot,hd,src:'manuell'};
     }
-    // 20+ BB: raise = RFI, shove = hands in push/fold but not in RFI
-    const raise = parseRange(RFI[pos]?.[bb]||"");
-    const pf = parseRange(PF[pos]?.[bb]||PF[pos]?.[25]||"");
-    return { raise, shove: bb <= 25 ? setMinus(pf,raise) : new Set() };
+    return{done:false,ap,freq:null,acts:[{id:'fold',label:'Fold',btn:'tc-btn-fold'}],spot:`<b>${PL[rp]}</b> ist All-In &rarr; <b>${PL[ap]}</b>`,hd:false,src:''};
   }
-  // Single-color views
-  let str = "";
-  if (curView === "BB Call vs Shove") str = BB_DEF[pos]?.[bb]||"";
-  else if (curView === "BB Reshove") str = BB_3B[pos]?.[bb]||"";
-  else if (curView === "SB Reshove") str = SB_3B[pos]?.[bb]||"";
-  return { raise:parseRange(str), shove:new Set() };
-}
-
-/* ===== Context Text ===== */
-function ctxText(bb) {
-  if (curView !== "Preflop Action") {
-    if (curView.includes("Call")) return `Du sitzt im BB. ${curPos} geht All-In mit ${bb} BB effektiv. Wie reagierst du?`;
-    return `Du sitzt im ${curView.startsWith("SB")?"SB":"BB"}. ${curPos} raist auf 2-2.5x. Du hast ${bb} BB. Reshove oder Fold?`;
+  if(ra==='raise'){
+    if(ap==='BB'){
+      const freq=buildFreq('bb_reshove',rp,curBB);const hd=hasActs(freq);
+      const spot=`<b>${PL[rp]}</b> raist 2.2x &rarr; <b>BB</b> Reshove?`;
+      return{done:false,ap,freq,acts:[{id:'fold',label:'Fold',btn:'tc-btn-fold'},{id:'allin',label:'All-In',btn:'tc-btn-allin'}],spot,hd,src:'manuell'};
+    }
+    if(ap==='SB'){
+      const freq=buildFreq('sb_reshove',rp,curBB);const hd=hasActs(freq);
+      const spot=`<b>${PL[rp]}</b> raist 2.2x &rarr; <b>SB</b> Reshove?`;
+      return{done:false,ap,freq,acts:[{id:'fold',label:'Fold',btn:'tc-btn-fold'},{id:'allin',label:'All-In',btn:'tc-btn-allin'}],spot,hd,src:'manuell'};
+    }
+    return{done:false,ap,freq:null,acts:[{id:'fold',label:'Fold',btn:'tc-btn-fold'}],spot:`<b>${PL[rp]}</b> raist &rarr; <b>${PL[ap]}</b>`,hd:false,src:''};
   }
-  if (bb <= 10) return `Bei ${bb} BB: immer Shove oder Fold. Kein Open-Raise.`;
-  if (bb <= 12) return `Bei ${bb} BB: primaer Shove/Fold. Open-Raise nur in Ausnahmen.`;
-  if (bb === 15) return `Bei 15 BB: Premium open-raisen (Raise/Call vs 3-Bet), restliche Haende shoven.`;
-  if (bb === 20) return `Bei 20 BB: Standard Open-Raise. Vereinzelt Shove mit schwer spielbaren Haenden.`;
-  if (bb === 25) return `Bei 25 BB: Open-Raise 2-2.3 BB. Shove nur mit Haenden, die zu gut zum Folden aber schlecht postflop sind.`;
-  return `Bei ${bb}+ BB: vollstaendiges Open-Raise-Spiel auf 2.2-2.5 BB.`;
+  return{done:true};
 }
 
-/* ===== UI ===== */
-function pills(el, items, active, cb) {
-  el.innerHTML = items.map(v => `<button class="${String(v)===String(active)?'on':''}" data-v="${v}">${v}</button>`).join('');
-  el.querySelectorAll('button').forEach(b => b.onclick = () => cb(b.dataset.v));
+function doAct(act){const p=POS[hist.length];if(!p)return;hist.push({pos:p,act});selHand=null;render()}
+function goBack(){if(!hist.length)return;hist.pop();selHand=null;render()}
+function resetTree(){hist=[];selHand=null;render()}
+function jumpTo(tgt){const ti=POS.indexOf(tgt);while(hist.length<ti)hist.push({pos:POS[hist.length],act:'fold'});selHand=null;render()}
+
+/* ===== Render ===== */
+function render(){
+  const st=getState();
+  renderBB();
+  renderTree(st);
+  renderGrid(st);
+  renderSB(st);
 }
 
-function render() {
-  const v = VIEWS[curView];
-  if (!v.positions.includes(curPos)) curPos = v.positions[0];
-  if (!v.bbs.includes(curBB)) curBB = v.bbs[Math.min(v.bbs.length-1, Math.max(0, v.bbs.findIndex(b=>b>=curBB)))]; if (!v.bbs.includes(curBB)) curBB = v.bbs[v.bbs.length-1];
+function renderBB(){
+  $('#bbPills').innerHTML=ALL_BB.map(b=>`<button class="${b===curBB?'on':''}" data-b="${b}">${b}</button>`).join('');
+  $$('#bbPills button').forEach(b=>b.onclick=()=>{curBB=+b.dataset.b;hist=[];selHand=null;render()});
+}
 
-  pills($('#typePills'), viewNames, curView, x => { curView=x; render(); });
-  $('#posLabel').textContent = v.posLabel;
-  pills($('#posPills'), v.positions, curPos, x => { curPos=x; render(); });
-  pills($('#bbPills'), v.bbs, curBB, x => { curBB=+x; render(); });
+function renderTree(st){
+  let h='';
+  for(let i=0;i<8;i++){
+    const pos=POS[i],lbl=PL[pos];
+    const inH=i<hist.length, isAct=!st.done&&i===hist.length, isFut=i>hist.length;
+    let cls='tc',inner='';
 
-  const { raise, shove } = getAction(curPos, curBB);
-  const isAction = v.mode === "action";
+    if(inH){
+      const a=hist[i];
+      if(a.act==='fold'){cls+=' tc-folded';inner=`<div class="tc-name">${lbl}</div><div class="tc-badge" style="background:var(--c-f);color:var(--c-f-t)">Fold</div>`}
+      else{const m=AM[a.act];inner=`<div class="tc-name">${lbl}</div><div class="tc-badge" style="background:var(${m.cv});color:var(${m.tv})">${m.label}</div>`;cls+=' tc-acted'}
+    }else if(isAct){
+      cls+=' tc-active';
+      inner=`<div class="tc-name">${lbl}</div><div class="tc-stack">${curBB} BB</div>`;
+      if(st.acts&&st.acts.length){
+        inner+='<div class="tc-acts">';
+        for(const a of st.acts)inner+=`<button class="tc-btn ${a.btn}" data-a="${a.id}">${a.label}</button>`;
+        inner+='</div>';
+      }
+    }else if(st.done){
+      cls+=' tc-done';inner=`<div class="tc-name">${lbl}</div><div class="tc-stack">${curBB} BB</div>`;
+    }else{
+      inner=`<div class="tc-name">${lbl}</div><div class="tc-stack">${curBB} BB</div>`;
+    }
+    h+=`<div class="${cls}" data-p="${pos}" data-i="${i}">${inner}</div>`;
+  }
+  $('#treeCards').innerHTML=h;
+  $$('.tc-btn').forEach(b=>{b.onclick=e=>{e.stopPropagation();doAct(b.dataset.a)}});
+  $$('.tc').forEach(c=>{const i=+c.dataset.i;c.onclick=()=>{if(i>hist.length&&!st.done)jumpTo(POS[i])}});
+}
 
-  // Grid
-  let html = '<div class="grid-hdr"></div>';
-  for (let c=0;c<13;c++) html += `<div class="grid-hdr">${R[c]}</div>`;
-  for (let r=0;r<13;r++) {
-    html += `<div class="grid-hdr">${R[r]}</div>`;
-    for (let c=0;c<13;c++) {
-      const name = cn(r,c), pair = r===c;
-      const inR = raise.has(name), inS = shove.has(name);
-      let cls = "cell"; if (pair) cls += " pair";
-      if (isAction) { if (inR) cls += " raise"; else if (inS) cls += " shove"; }
-      else { if (inR) cls += " call-in"; }
-      html += `<div class="${cls}" title="${name}">${name}</div>`;
+function renderGrid(st){
+  const gw=$('.grid-wrap'),freq=st.freq;
+  // Remove old overlay
+  const old=gw.querySelector('.nd-ov');if(old)old.remove();
+
+  if(!freq||!st.hd){
+    renderEmpty();
+    if(!st.done){const ov=document.createElement('div');ov.className='nd-ov';ov.innerHTML='<div class="nd-msg">Keine Daten fuer diesen Spot</div>';gw.appendChild(ov)}
+    return;
+  }
+
+  let g='<div class="ghdr"></div>';
+  for(let c=0;c<13;c++)g+=`<div class="ghdr">${R[c]}</div>`;
+  for(let r=0;r<13;r++){
+    g+=`<div class="ghdr">${R[r]}</div>`;
+    for(let c=0;c<13;c++){
+      const n=cn(r,c),f=freq[n],isSel=selHand===n;
+      const nf=['allin','raise','call'].filter(a=>f[a]>0);
+      let bars='';
+      if(!nf.length){bars=`<div class="cbar" style="width:100%;background:var(--c-f)"></div>`}
+      else{const all=[...nf];if(f.fold>0)all.push('fold');const tot=all.reduce((s,a)=>s+f[a],0);
+        for(const a of all){const pct=(f[a]/tot*100).toFixed(1);const cv=a==='allin'?'--c-ai':a==='raise'?'--c-r':a==='call'?'--c-c':'--c-f';
+          bars+=`<div class="cbar" style="width:${pct}%;background:var(${cv})"></div>`}}
+      g+=`<div class="cell${isSel?' sel':''}" data-h="${n}"><span class="hl">${n}</span><div class="cbars">${bars}</div></div>`;
     }
   }
-  $('#grid').innerHTML = html;
+  $('#grid').innerHTML=g;
+  $$('.cell').forEach(c=>c.onclick=()=>{selHand=selHand===c.dataset.h?null:c.dataset.h;render()});
 
   // Legend
-  if (isAction) {
-    const hasShove = shove.size > 0;
-    $('#legend').innerHTML = `<span class="leg-raise">Open-Raise</span>${hasShove?'<span class="leg-shove">All-In Shove</span>':''}<span class="leg-fold">Fold</span>`;
-  } else {
-    const label = curView.includes("Call") ? "Call" : "All-In";
-    $('#legend').innerHTML = `<span class="leg-call">${label}</span><span class="leg-fold">Fold</span>`;
-  }
-
-  // Stats
-  const rc = cc(raise), sc = cc(shove), tc = rc + sc;
-  if (isAction && sc > 0) {
-    $('#stats').innerHTML =
-      `<div class="stat-row"><span>Open-Raise</span><span class="stat-val raise-c">${rc} Combos · ${(rc/1326*100).toFixed(1)}%</span></div>`+
-      `<div class="stat-row"><span>All-In Shove</span><span class="stat-val shove-c">${sc} Combos · ${(sc/1326*100).toFixed(1)}%</span></div>`+
-      `<div class="stat-row"><span>Gesamt spielbar</span><span class="stat-val total-c">${tc} Combos · ${(tc/1326*100).toFixed(1)}%</span></div>`;
-  } else {
-    const label = isAction ? "Open-Raise" : curView.includes("Call") ? "Call" : "All-In";
-    $('#stats').innerHTML = `<div class="stat-row"><span>${label}</span><span class="stat-val raise-c">${rc} Combos · ${(rc/1326*100).toFixed(1)}%</span></div>`;
-  }
-
-  // Context
-  $('#ctx').textContent = ctxText(curBB);
-
-  // Range text
-  if (isAction) {
-    const rfiStr = (RFI[curPos]?.[curBB]) || RAISE15[curPos] || "";
-    const pfStr = (PF[curPos]?.[curBB]) || "";
-    if (sc > 0) {
-      const raiseStr = curBB === 15 ? (RAISE15[curPos]||"") : (RFI[curPos]?.[curBB]||"");
-      $('#rangeText').innerHTML = `<div class="rl r">OPEN-RAISE</div>${esc(raiseStr)||"–"}<br><br><div class="rl s">ALL-IN SHOVE</div>${esc(pfStr)||"–"}<br><span style="color:var(--mut);font-size:11px">(Gesamte spielbare Range, Raise-Haende ausgenommen)</span>`;
-    } else if (curBB <= 12) {
-      $('#rangeText').innerHTML = `<div class="rl s">ALL-IN SHOVE</div>${esc(pfStr)||"–"}`;
-    } else {
-      $('#rangeText').innerHTML = `<div class="rl r">OPEN-RAISE</div>${esc(rfiStr)||"–"}`;
-    }
-  } else {
-    const str = curView==="BB Call vs Shove" ? (BB_DEF[curPos]?.[curBB]||"")
-      : curView==="BB Reshove" ? (BB_3B[curPos]?.[curBB]||"")
-      : (SB_3B[curPos]?.[curBB]||"");
-    $('#rangeText').textContent = str || "–";
-  }
-
-  // Notes
-  $('#notes').innerHTML = esc(v.notes).replace(/(\d+)[-–](\d+)/g,'<b>$1–$2</b>');
+  const acts=['allin','raise','call','fold'];
+  const show=acts.filter(a=>Object.values(freq).some(f=>f[a]>0));
+  $('#legend').innerHTML=show.map(a=>`<span class="${AM[a].cls}">${AM[a].label}</span>`).join('');
 }
 
+function renderEmpty(){
+  let g='<div class="ghdr"></div>';
+  for(let c=0;c<13;c++)g+=`<div class="ghdr">${R[c]}</div>`;
+  for(let r=0;r<13;r++){g+=`<div class="ghdr">${R[r]}</div>`;
+    for(let c=0;c<13;c++){const n=cn(r,c);g+=`<div class="cell" style="opacity:.25"><span class="hl">${n}</span><div class="cbars"><div class="cbar" style="width:100%;background:var(--c-f)"></div></div></div>`}}
+  $('#grid').innerHTML=g;$('#legend').innerHTML='';
+}
+
+function renderSB(st){
+  let h='';
+  // Spot description
+  if(st.spot)h+=`<div class="sb"><div class="spot">${st.spot}</div></div>`;
+  else if(st.done&&st.walk)h+=`<div class="sb"><div class="spot">Alle gefoldet &ndash; <b>BB</b> gewinnt (Walk)</div></div>`;
+  else if(st.done)h+=`<div class="sb"><div class="spot">Hand beendet</div></div>`;
+
+  if(st.freq&&st.hd){
+    const freq=st.freq;
+    // Totals
+    const tot={allin:0,raise:0,call:0,fold:0};
+    for(const n in freq){const f=freq[n],c=combosOf(n);for(const a of['allin','raise','call','fold'])tot[a]+=c*f[a]/100}
+    const tc=Object.values(tot).reduce((s,v)=>s+v,0);
+    const shown=['allin','raise','call','fold'].filter(a=>tot[a]>0);
+
+    // Actions box
+    h+='<div class="sb"><h3>Aktionen</h3><div class="abar">';
+    for(const a of shown){const pct=(tot[a]/tc*100).toFixed(1);h+=`<div style="width:${pct}%;background:var(${AM[a].cv})"></div>`}
+    h+='</div><div class="atiles">';
+    for(const a of shown){
+      const pct=(tot[a]/tc*100).toFixed(1),cnt=Math.round(tot[a]);
+      h+=`<div class="atile" style="background:${AM[a].tileBg}"><div class="at-pct" style="color:var(${a==='fold'?AM[a].tv:AM[a].cv})">${pct}%</div><div class="at-lbl">${AM[a].label}</div><div class="at-cnt">${cnt} Combos</div></div>`;
+    }
+    h+='</div></div>';
+
+    // Hand combos
+    if(selHand){
+      const f=freq[selHand],combos=getHandCombos(selHand);
+      const dom=['allin','raise','call'].find(a=>f[a]>0)||'fold';
+      h+=`<div class="sb"><h3>${selHand}</h3><div class="hc">`;
+      h+=combos.map(c=>`<div class="hc-chip" style="background:var(${AM[dom].cv})">${comboHTML(c)}</div>`).join('');
+      h+='</div><div class="hc-info">';
+      const ha=['allin','raise','call','fold'].filter(a=>f[a]>0);
+      h+=ha.map(a=>`<span style="color:var(${a==='fold'?AM[a].tv:AM[a].cv});font-weight:700">${AM[a].label}: ${f[a]}%</span>`).join(' &middot; ');
+      h+='</div></div>';
+    }
+
+    // Range notation
+    h+='<div class="sb"><h3>Range-Notation</h3><div class="rng">';
+    let hasR=false;
+    for(const a of['allin','raise','call']){
+      const not=buildRangeNotation(freq,a);
+      if(not){h+=`<div class="rl" style="color:var(${AM[a].cv})">${AM[a].label.toUpperCase()}</div>${esc(not)}<br><br>`;hasR=true}
+    }
+    if(!hasR)h+='<span style="color:var(--mut)">&ndash;</span>';
+    h+=`<div class="src-tag">Quelle: ${esc(st.src||'manuell')}</div></div></div>`;
+  }
+
+  $('#sidebar').innerHTML=h;
+}
+
+/* ===== Keyboard ===== */
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'){e.preventDefault();const i=ALL_BB.indexOf(curBB);if(i>0){curBB=ALL_BB[i-1];hist=[];selHand=null;render()}}
+  else if(e.key==='ArrowRight'){e.preventDefault();const i=ALL_BB.indexOf(curBB);if(i<ALL_BB.length-1){curBB=ALL_BB[i+1];hist=[];selHand=null;render()}}
+  else if(e.key==='Backspace'){e.preventDefault();goBack()}
+});
+
+/* ===== Init ===== */
+$('#btnBack').onclick=goBack;
+$('#btnReset').onclick=resetTree;
 render();
 </script>
 </body>

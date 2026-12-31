@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Pot Odds Rechner · CreeD_XCVI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d12;--pan:#12151d;--pan2:#181c26;--line:#252a36;--txt:#eef0f3;--mut:#8b93a3;--acc:#00e1a8;--gut:#2fd27a;--warn:#ffb547;--err:#ff5a5f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--txt);font:14px/1.4 "Inter","Segoe UI",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input[type=number]{font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;text-align:center;font-size:20px;font-weight:700;-moz-appearance:textfield;outline:none;transition:border-color .15s}
+input[type=number]:focus{border-color:var(--acc)}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+.wrap{max-width:1200px;margin:0 auto;padding:16px 20px 60px}
+header{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+header h1{font-weight:700;font-size:20px;letter-spacing:.08em}
+header h1 span{color:var(--acc)}
+
+/* Layout */
+.cols{display:flex;gap:24px;align-items:flex-start}
+.col-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+.col-ref{width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:16px}
+
+/* Box */
+.box{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:20px}
+.box h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
+
+/* Calculator */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.calc-field label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.calc-field .unit{font-size:12px;color:var(--mut);text-align:center;margin-top:4px}
+
+/* Results */
+.results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+.res-card{background:var(--pan2);border-radius:10px;padding:16px;text-align:center}
+.res-card .rv{font-size:32px;font-weight:700;line-height:1.1}
+.res-card .rl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-top:4px}
+
+/* Verdict */
+.verdict{margin-top:16px;padding:16px;border-radius:10px;text-align:center;font-weight:700;font-size:16px}
+.verdict.profitable{background:rgba(47,210,122,.12);color:var(--gut);border:1px solid rgba(47,210,122,.3)}
+.verdict.marginal{background:rgba(255,181,71,.1);color:var(--warn);border:1px solid rgba(255,181,71,.3)}
+.verdict.unprofitable{background:rgba(255,90,95,.1);color:var(--err);border:1px solid rgba(255,90,95,.3)}
+.verdict .vd-sub{font-size:12px;font-weight:400;margin-top:4px;opacity:.8}
+
+/* Outs */
+.outs-row{display:flex;align-items:center;gap:12px;justify-content:center}
+.outs-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--pan2);color:var(--txt);font-size:20px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.outs-btn:hover{border-color:var(--acc);color:var(--acc)}
+.outs-val{font-size:36px;font-weight:700;min-width:60px;text-align:center;color:var(--acc)}
+
+.draws{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;justify-content:center}
+.draw-btn{padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--pan2);color:var(--mut);font-size:12px;font-weight:500;transition:all .15s}
+.draw-btn:hover{border-color:var(--acc);color:var(--txt)}
+.draw-btn.on{background:var(--acc);color:#06231b;border-color:var(--acc);font-weight:700}
+
+.eq-results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+.eq-card{background:var(--bg);border-radius:8px;padding:12px;text-align:center}
+.eq-card .ev{font-size:24px;font-weight:700;color:var(--acc)}
+.eq-card .el{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+
+/* Reference Tables */
+.ref-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.ref-tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line);font-weight:600}
+.ref-tbl td{padding:7px 8px;border-bottom:1px solid rgba(37,42,54,.5)}
+.ref-tbl tr:last-child td{border-bottom:none}
+.ref-tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.ref-tbl .hi{color:var(--acc)}
+
+/* Responsive */
+@media(max-width:860px){
+  .cols{flex-direction:column}
+  .col-ref{width:100%}
+  .results{grid-template-columns:1fr 1fr}
+  .eq-results{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="index.html" style="color:var(--mut);text-decoration:none;font-size:18px" title="Zur Uebersicht">&larr;</a>
+    <h1>% POT-ODDS-<span>RECHNER</span></h1>
+  </header>
+
+  <div class="cols">
+    <div class="col-main">
+      <!-- Pot Odds Calculator -->
+      <div class="box">
+        <h2>Pot Odds</h2>
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label>Pot (BB)</label>
+            <input type="number" id="potIn" value="10" min="0" step="0.5">
+          </div>
+          <div class="calc-field">
+            <label>Bet / Call (BB)</label>
+            <input type="number" id="betIn" value="5" min="0" step="0.5">
+          </div>
+        </div>
+        <div class="results">
+          <div class="res-card">
+            <div class="rv" id="potOdds">33.3%</div>
+            <div class="rl">Pot Odds</div>
+          </div>
+          <div class="res-card">
+            <div class="rv" id="eqNeeded">33.3%</div>
+            <div class="rl">Equity noetig</div>
+          </div>
+          <div class="res-card">
+            <div class="rv" id="oddsRatio">2:1</div>
+            <div class="rl">Odds</div>
+          </div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+
+      <!-- Outs & Equity -->
+      <div class="box">
+        <h2>Outs &amp; Equity</h2>
+        <div class="outs-row">
+          <button class="outs-btn" id="outsMinus">&minus;</button>
+          <div class="outs-val" id="outsVal">8</div>
+          <button class="outs-btn" id="outsPlus">+</button>
+        </div>
+        <div class="draws" id="draws"></div>
+        <div class="eq-results">
+          <div class="eq-card">
+            <div class="ev" id="eqFT">17.0%</div>
+            <div class="el">Flop &rarr; Turn</div>
+          </div>
+          <div class="eq-card">
+            <div class="ev" id="eqFR">31.5%</div>
+            <div class="el">Flop &rarr; River</div>
+          </div>
+          <div class="eq-card">
+            <div class="ev" id="eqTR">17.0%</div>
+            <div class="el">Turn &rarr; River</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Implied Odds -->
+      <div class="box">
+        <h2>Implied Odds</h2>
+        <p style="font-size:13px;color:var(--mut);margin-bottom:12px">Wie viel musst du nach dem Call noch gewinnen, damit der Call mit deinen Outs profitabel wird?</p>
+        <div class="results" style="grid-template-columns:1fr 1fr">
+          <div class="res-card">
+            <div class="rv" id="impliedNeeded" style="font-size:24px">0 BB</div>
+            <div class="rl">Zusaetzlich noetig</div>
+          </div>
+          <div class="res-card">
+            <div class="rv" id="impliedTotal" style="font-size:24px">15 BB</div>
+            <div class="rl">Effektiver Pot noetig</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-ref">
+      <!-- Outs Reference -->
+      <div class="box">
+        <h2>Haeufige Draws</h2>
+        <table class="ref-tbl">
+          <tr><th>Draw</th><th class="num">Outs</th><th class="num">Flop&rarr;R</th></tr>
+          <tr><td>Flush Draw</td><td class="num">9</td><td class="num hi">35.0%</td></tr>
+          <tr><td>Open-Ended Straight</td><td class="num">8</td><td class="num hi">31.5%</td></tr>
+          <tr><td>Gutshot Straight</td><td class="num">4</td><td class="num">16.5%</td></tr>
+          <tr><td>2 Overcards</td><td class="num">6</td><td class="num">24.1%</td></tr>
+          <tr><td>Flush + OESD</td><td class="num">15</td><td class="num hi">54.1%</td></tr>
+          <tr><td>Flush + Gutshot</td><td class="num">12</td><td class="num hi">45.0%</td></tr>
+          <tr><td>Set &rarr; Full House</td><td class="num">7</td><td class="num">27.8%</td></tr>
+          <tr><td>Paar &rarr; Drilling</td><td class="num">2</td><td class="num">8.4%</td></tr>
+          <tr><td>2 Paar &rarr; Full House</td><td class="num">4</td><td class="num">16.5%</td></tr>
+          <tr><td>Backdoor Flush</td><td class="num">~1.5</td><td class="num">6.3%</td></tr>
+        </table>
+      </div>
+
+      <!-- Pot Odds Reference -->
+      <div class="box">
+        <h2>Pot Odds Tabelle</h2>
+        <table class="ref-tbl">
+          <tr><th>Bet-Groesse</th><th class="num">Pot Odds</th><th class="num">Equity</th></tr>
+          <tr><td>1/4 Pot</td><td class="num">16.7%</td><td class="num">16.7%</td></tr>
+          <tr><td>1/3 Pot</td><td class="num">20.0%</td><td class="num">20.0%</td></tr>
+          <tr><td>1/2 Pot</td><td class="num">25.0%</td><td class="num">25.0%</td></tr>
+          <tr><td>2/3 Pot</td><td class="num hi">28.6%</td><td class="num hi">28.6%</td></tr>
+          <tr><td>3/4 Pot</td><td class="num hi">30.0%</td><td class="num hi">30.0%</td></tr>
+          <tr><td>Full Pot</td><td class="num hi">33.3%</td><td class="num hi">33.3%</td></tr>
+          <tr><td>1.5x Pot</td><td class="num">37.5%</td><td class="num">37.5%</td></tr>
+          <tr><td>2x Pot</td><td class="num">40.0%</td><td class="num">40.0%</td></tr>
+          <tr><td>All-In (3x)</td><td class="num">42.9%</td><td class="num">42.9%</td></tr>
+        </table>
+      </div>
+
+      <!-- Rule of 2 and 4 -->
+      <div class="box">
+        <h2>Regel von 2 und 4</h2>
+        <div style="font-size:13px;color:var(--mut);line-height:1.7">
+          <div style="margin-bottom:8px"><b style="color:var(--acc)">Flop &rarr; River:</b> Outs &times; 4 &minus; (Outs &minus; 8)<br><span style="font-size:11px">Ab 9+ Outs wird die Korrektur wichtig</span></div>
+          <div style="margin-bottom:8px"><b style="color:var(--acc)">Turn &rarr; River:</b> Outs &times; 2</div>
+          <div><b style="color:var(--acc)">Flop &rarr; Turn:</b> Outs &times; 2</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const potIn=$('#potIn'), betIn=$('#betIn');
+let outs=8, activeDraw=null;
+
+const DRAWS=[
+  {name:'Flush Draw',outs:9},
+  {name:'OESD',outs:8},
+  {name:'Gutshot',outs:4},
+  {name:'Overcards',outs:6},
+  {name:'Flush+OESD',outs:15},
+  {name:'Flush+Gutshot',outs:12},
+  {name:'Set→FH',outs:7},
+  {name:'Paar→Set',outs:2},
+  {name:'2 Paar→FH',outs:4},
+];
+
+function exactEq(outs,cards){
+  // Exact equity: 1 - C(remaining-outs, cards) / C(remaining, cards)
+  const rem=46; // 52 - 2 hole - 3 flop = 47 on flop, 46 on turn... approximate with 47
+  if(cards===1) return outs/46;
+  if(cards===2){
+    // 1 - ((47-outs)/47 * (46-outs)/46)
+    return 1-((47-outs)/47)*((46-outs)/46);
+  }
+  return 0;
+}
+
+function flopToTurn(o){return Math.min(o/47*100,100)}
+function turnToRiver(o){return Math.min(o/46*100,100)}
+function flopToRiver(o){return Math.min((1-((47-o)/47)*((46-o)/46))*100,100)}
+
+function calc(){
+  const pot=parseFloat(potIn.value)||0;
+  const bet=parseFloat(betIn.value)||0;
+
+  // Pot odds
+  let potOdds=0, eqNeeded=0, ratio='–';
+  if(bet>0){
+    const totalPot=pot+bet;
+    potOdds=bet/totalPot*100;
+    eqNeeded=potOdds; // same for direct pot odds
+    const r=(totalPot/bet);
+    ratio=r.toFixed(1)+':1';
+    if(r===Math.round(r))ratio=Math.round(r)+':1';
+  }
+
+  $('#potOdds').textContent=potOdds.toFixed(1)+'%';
+  $('#eqNeeded').textContent=eqNeeded.toFixed(1)+'%';
+  $('#oddsRatio').textContent=ratio;
+
+  // Outs equity
+  const ft=flopToTurn(outs);
+  const fr=flopToRiver(outs);
+  const tr=turnToRiver(outs);
+
+  $('#outsVal').textContent=outs;
+  $('#eqFT').textContent=ft.toFixed(1)+'%';
+  $('#eqFR').textContent=fr.toFixed(1)+'%';
+  $('#eqTR').textContent=tr.toFixed(1)+'%';
+
+  // Verdict (compare outs equity flop→river to pot odds)
+  const v=$('#verdict');
+  if(bet<=0){
+    v.className='verdict';v.innerHTML='';
+  }else if(fr>=eqNeeded+5){
+    v.className='verdict profitable';
+    v.innerHTML='&#10003; Call profitabel<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) ist deutlich hoeher als die Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
+  }else if(fr>=eqNeeded-2){
+    v.className='verdict marginal';
+    v.innerHTML='&#8776; Knapp – abhaengig von Implied Odds<div class="vd-sub">Equity '+fr.toFixed(1)+'% vs. Pot Odds '+eqNeeded.toFixed(1)+'% – Implied Odds beachten</div>';
+  }else{
+    v.className='verdict unprofitable';
+    v.innerHTML='&#10007; Fold empfohlen<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) reicht nicht fuer die Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
+  }
+
+  // Implied odds
+  if(bet>0&&fr>0){
+    const effPotNeeded=bet/(fr/100);
+    const totalPot=pot+bet;
+    const additional=Math.max(0,effPotNeeded-totalPot);
+    $('#impliedNeeded').textContent=additional.toFixed(1)+' BB';
+    $('#impliedTotal').textContent=effPotNeeded.toFixed(1)+' BB';
+  }else{
+    $('#impliedNeeded').textContent='– BB';
+    $('#impliedTotal').textContent='– BB';
+  }
+}
+
+// Draw buttons
+function renderDraws(){
+  $('#draws').innerHTML=DRAWS.map((d,i)=>
+    `<button class="draw-btn${activeDraw===i?' on':''}" data-i="${i}">${d.name} (${d.outs})</button>`
+  ).join('');
+  document.querySelectorAll('.draw-btn').forEach(b=>{
+    b.onclick=()=>{
+      const i=+b.dataset.i;
+      if(activeDraw===i){activeDraw=null}else{activeDraw=i;outs=DRAWS[i].outs}
+      renderDraws();calc();
+    };
+  });
+}
+
+// Events
+potIn.addEventListener('input',calc);
+betIn.addEventListener('input',calc);
+$('#outsMinus').onclick=()=>{if(outs>0){outs--;activeDraw=null;renderDraws();calc()}};
+$('#outsPlus').onclick=()=>{if(outs<20){outs++;activeDraw=null;renderDraws();calc()}};
+
+// Init
+renderDraws();
+calc();
+</script>
+</body>
+</html>

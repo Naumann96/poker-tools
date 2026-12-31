@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>ICM Quiz · CreeD_XCVI</title>
+<style>
+  :root {
+    --bg:#0b0d12; --pan:#12151d; --pan2:#181c26; --line:#252a36;
+    --txt:#eef0f3; --mut:#8b93a3; --acc:#00e1a8;
+    --gut:#2fd27a; --warn:#ffb547; --err:#ff5a5f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'Inter','Segoe UI',system-ui,sans-serif;font-size:14px;}
+  button{font:inherit;cursor:pointer;}
+
+  /* ── HEADER ── */
+  header{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 20px;border-bottom:1px solid var(--line);
+    background:var(--pan);position:sticky;top:0;z-index:100;
+  }
+  header a{color:var(--mut);text-decoration:none;font-size:18px;line-height:1;transition:color .15s;}
+  header a:hover{color:var(--txt);}
+  header h1{font:700 17px 'Inter','Segoe UI',sans-serif;letter-spacing:.12em;color:var(--txt);}
+  header h1 span{color:var(--acc);}
+  .score-box{
+    margin-left:auto;display:flex;align-items:center;gap:16px;
+  }
+  .score-num{font-weight:700;font-size:15px;}
+  .streak{
+    display:flex;align-items:center;gap:5px;
+    background:var(--pan2);border:1px solid var(--line);
+    border-radius:20px;padding:4px 10px;font-size:13px;color:var(--mut);
+  }
+  .streak span{color:var(--warn);font-weight:700;}
+
+  /* ── LAYOUT ── */
+  .app{
+    display:grid;
+    grid-template-columns:1fr 260px;
+    gap:0;
+    max-width:1100px;
+    margin:0 auto;
+    padding:24px 20px;
+    min-height:calc(100vh - 53px);
+    align-items:start;
+  }
+  @media(max-width:800px){
+    .app{grid-template-columns:1fr;padding:16px;}
+  }
+
+  /* ── MAIN PANEL ── */
+  .main-panel{display:flex;flex-direction:column;gap:16px;padding-right:20px;}
+  @media(max-width:800px){.main-panel{padding-right:0;}}
+
+  /* ── SCENARIO TYPE BADGE ── */
+  .scenario-type{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;
+  }
+  .scenario-type.bubble{background:rgba(255,181,71,.15);color:var(--warn);}
+  .scenario-type.final-table{background:rgba(0,225,168,.12);color:var(--acc);}
+  .scenario-type.pay-jump{background:rgba(130,140,255,.15);color:#828cff;}
+  .scenario-type.chip-lead{background:rgba(47,210,122,.12);color:var(--gut);}
+  .scenario-type.short-stack{background:rgba(255,90,95,.15);color:var(--err);}
+
+  /* ── TABLE ── */
+  .table-wrap{
+    position:relative;
+    display:flex;align-items:center;justify-content:center;
+    min-height:300px;
+    padding:30px;
+  }
+  .poker-table{
+    position:relative;
+    width:480px;height:260px;
+    background:radial-gradient(ellipse at 50% 40%, #1a3d2b 0%, #0d2419 60%, #071510 100%);
+    border-radius:50%;
+    border:6px solid #3a2d1a;
+    box-shadow:0 0 0 2px #5a4525, 0 20px 60px rgba(0,0,0,.7), inset 0 2px 8px rgba(0,0,0,.5);
+    flex-shrink:0;
+  }
+  @media(max-width:600px){
+    .poker-table{width:300px;height:175px;}
+  }
+  .table-logo{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-size:11px;letter-spacing:.15em;color:rgba(255,255,255,.08);font-weight:700;
+    text-transform:uppercase;text-align:center;
+    pointer-events:none;
+  }
+  /* dealer button */
+  .dealer-btn-marker{
+    position:absolute;
+    width:18px;height:18px;border-radius:50%;
+    background:#fff;color:#000;font-size:9px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 4px rgba(0,0,0,.5);
+    transform:translate(-50%,-50%);
+    z-index:5;
+  }
+
+  /* seats */
+  .seat{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    cursor:default;
+  }
+  .seat-card{
+    background:var(--pan);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:5px 8px;
+    min-width:72px;
+    text-align:center;
+    transition:border-color .2s, box-shadow .2s;
+    position:relative;
+  }
+  .seat.hero .seat-card{
+    border-color:var(--acc);
+    box-shadow:0 0 12px rgba(0,225,168,.25);
+    background:rgba(0,225,168,.07);
+  }
+  .seat.blind-sb .seat-card::after,
+  .seat.blind-bb .seat-card::after{
+    content:attr(data-blind);
+    position:absolute;top:-8px;right:-5px;
+    font-size:9px;font-weight:700;padding:1px 4px;
+    border-radius:3px;background:var(--warn);color:#000;
+    letter-spacing:.04em;
+  }
+  .seat.folded .seat-card{opacity:.4;border-color:transparent;}
+  .seat-pos{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;}
+  .seat.hero .seat-pos{color:var(--acc);}
+  .seat-stack{font-size:12px;font-weight:600;color:var(--txt);}
+  .seat-bar-wrap{width:100%;height:3px;background:var(--line);border-radius:2px;margin-top:2px;}
+  .seat-bar{height:100%;border-radius:2px;background:var(--acc);transition:width .3s;}
+  .seat.hero .seat-bar{background:var(--acc);}
+
+  /* ── HERO HAND ── */
+  .hero-section{
+    background:var(--pan);border:1px solid var(--line);border-radius:12px;
+    padding:20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  }
+  .cards{display:flex;gap:8px;}
+  .card{
+    width:60px;height:84px;border-radius:9px;
+    background:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:22px;font-weight:700;line-height:1;
+    box-shadow:0 4px 12px rgba(0,0,0,.5);
+    position:relative;
+    user-select:none;
+    border:1px solid #ddd;
+  }
+  .card .rank{font-size:26px;line-height:1;}
+  .card .suit{font-size:18px;line-height:1;margin-top:2px;}
+  .card.red{color:#d02020;}
+  .card.black{color:#111;}
+  .hero-info{flex:1;}
+  .hero-info h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+  .hero-info p{color:var(--mut);font-size:13px;line-height:1.5;}
+  .hero-stack-info{
+    display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;
+  }
+  .info-pill{
+    padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;
+    background:var(--pan2);border:1px solid var(--line);color:var(--txt);
+  }
+  .info-pill.pos{border-color:var(--acc);color:var(--acc);}
+
+  /* ── SITUATION ── */
+  .situation-box{
+    background:var(--pan);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;
+  }
+  .situation-box h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:8px;}
+  .situation-box p{font-size:14px;line-height:1.6;color:var(--txt);}
+
+  /* ── ACTION BUTTONS ── */
+  .action-row{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  }
+  .btn-action{
+    padding:18px;border-radius:10px;border:2px solid;
+    font-size:17px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;transition:all .15s;
+  }
+  .btn-push{
+    background:rgba(47,210,122,.12);border-color:var(--gut);color:var(--gut);
+  }
+  .btn-push:hover{background:var(--gut);color:#0a2015;}
+  .btn-fold{
+    background:rgba(255,90,95,.1);border-color:var(--err);color:var(--err);
+  }
+  .btn-fold:hover{background:var(--err);color:#2a0505;}
+  .btn-action:disabled{opacity:.3;pointer-events:none;}
+  .key-hint{font-size:11px;font-weight:400;opacity:.7;margin-left:6px;}
+
+  /* ── RESULT ── */
+  .result-box{
+    border-radius:12px;padding:20px;
+    display:none;flex-direction:column;gap:14px;
+    animation:fadeIn .25s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .result-box.show{display:flex;}
+  .result-box.correct{
+    background:rgba(47,210,122,.08);border:1px solid rgba(47,210,122,.3);
+  }
+  .result-box.wrong{
+    background:rgba(255,90,95,.08);border:1px solid rgba(255,90,95,.3);
+  }
+  .result-header{display:flex;align-items:center;gap:10px;}
+  .result-icon{font-size:28px;}
+  .result-verdict{font-size:20px;font-weight:700;}
+  .result-box.correct .result-verdict{color:var(--gut);}
+  .result-box.wrong .result-verdict{color:var(--err);}
+  .result-explanation{font-size:14px;line-height:1.65;color:var(--txt);}
+  .icm-numbers{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+  }
+  @media(max-width:500px){.icm-numbers{grid-template-columns:1fr;}}
+  .icm-num-box{
+    background:var(--pan2);border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;text-align:center;
+  }
+  .icm-num-box .label{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+  .icm-num-box .val{font-size:16px;font-weight:700;}
+  .icm-num-box .val.better{color:var(--gut);}
+  .icm-num-box .val.worse{color:var(--err);}
+  .btn-next{
+    padding:14px;border-radius:8px;border:0;
+    background:var(--acc);color:#06231b;font-weight:700;font-size:15px;
+    transition:opacity .15s;
+  }
+  .btn-next:hover{opacity:.85;}
+  .merksatz{
+    border-left:3px solid var(--acc);padding:10px 14px;
+    background:rgba(0,225,168,.06);border-radius:0 8px 8px 0;
+    font-size:13px;line-height:1.6;color:var(--txt);
+    font-style:italic;
+  }
+  .merksatz::before{content:'💡 ';font-style:normal;}
+
+  /* ── RIGHT PANEL ── */
+  .right-panel{display:flex;flex-direction:column;gap:14px;}
+  @media(max-width:800px){.right-panel{order:-1;}}
+
+  /* Payout */
+  .payout-box, .stacks-box{
+    background:var(--pan);border:1px solid var(--line);border-radius:12px;
+    padding:16px;
+  }
+  .box-title{
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--mut);margin-bottom:10px;
+  }
+  .payout-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;
+  }
+  .payout-row:last-child{border-bottom:0;}
+  .payout-row .place{color:var(--mut);}
+  .payout-row .amount{font-weight:600;}
+  .payout-row.hero-place .amount{color:var(--acc);font-weight:700;}
+  .payout-row .eliminated{color:var(--err);font-size:11px;}
+
+  /* Stacks list */
+  .stack-row{
+    display:flex;align-items:center;gap:8px;padding:4px 0;
+  }
+  .stack-pos-label{
+    width:28px;font-size:11px;font-weight:700;color:var(--mut);
+    text-transform:uppercase;flex-shrink:0;
+  }
+  .stack-name{flex:1;font-size:12px;}
+  .stack-name.hero-name{color:var(--acc);font-weight:600;}
+  .stack-bb{font-size:12px;font-weight:600;text-align:right;white-space:nowrap;}
+  .stack-minibar{
+    width:60px;height:4px;background:var(--line);border-radius:2px;flex-shrink:0;
+  }
+  .stack-minibar-fill{height:100%;border-radius:2px;background:var(--acc);}
+  .hero-name-row .stack-minibar-fill{background:var(--acc);}
+
+  /* progress bar */
+  .progress-wrap{
+    background:var(--pan);border:1px solid var(--line);border-radius:8px;
+    padding:10px 14px;
+  }
+  .progress-label{
+    display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:6px;
+  }
+  .progress-track{height:5px;background:var(--line);border-radius:3px;}
+  .progress-fill{height:100%;border-radius:3px;background:var(--acc);transition:width .4s;}
+
+  /* ── INTRO SCREEN ── */
+  #intro{
+    max-width:560px;margin:60px auto;padding:0 20px;
+    display:flex;flex-direction:column;gap:24px;text-align:center;
+  }
+  #intro h2{font-size:28px;font-weight:700;letter-spacing:.04em;}
+  #intro h2 span{color:var(--acc);}
+  #intro p{color:var(--mut);font-size:15px;line-height:1.65;}
+  #intro ul{text-align:left;color:var(--mut);font-size:14px;line-height:1.8;list-style:none;padding:0 20px;}
+  #intro ul li::before{content:'◦ ';color:var(--acc);}
+  .btn-start{
+    padding:16px 48px;border-radius:10px;border:0;
+    background:var(--acc);color:#06231b;font-weight:700;font-size:17px;
+    letter-spacing:.06em;text-transform:uppercase;
+    transition:opacity .15s;cursor:pointer;align-self:center;
+  }
+  .btn-start:hover{opacity:.85;}
+
+  /* ── QUIZ WRAP ── */
+  #quiz{display:none;}
+  #quiz.active{display:block;}
+
+  /* ── TOTAL SCORE SCREEN ── */
+  #scoreboard{
+    display:none;max-width:460px;margin:60px auto;padding:0 20px;
+    text-align:center;flex-direction:column;gap:20px;align-items:center;
+  }
+  #scoreboard.show{display:flex;}
+  #scoreboard h2{font-size:26px;font-weight:700;}
+  .final-score{font-size:64px;font-weight:700;color:var(--acc);}
+  .final-pct{font-size:22px;color:var(--mut);}
+  #scoreboard p{color:var(--mut);font-size:14px;line-height:1.6;}
+  .grade{
+    padding:10px 28px;border-radius:30px;font-size:18px;font-weight:700;
+  }
+  .grade.A{background:rgba(47,210,122,.15);color:var(--gut);}
+  .grade.B{background:rgba(0,225,168,.12);color:var(--acc);}
+  .grade.C{background:rgba(255,181,71,.15);color:var(--warn);}
+  .grade.D{background:rgba(255,90,95,.12);color:var(--err);}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" title="Zurück">←</a>
+  <h1>◎ ICM-<span>QUIZ</span></h1>
+  <div class="score-box" id="scoreBox" style="display:none">
+    <span class="score-num" id="scoreDisplay">0/0</span>
+    <div class="streak" id="streakBox">🔥 <span id="streakNum">0</span></div>
+  </div>
+</header>
+
+<!-- INTRO -->
+<div id="intro">
+  <div>
+    <h2>◎ ICM-<span>QUIZ</span></h2>
+    <p>Übe ICM-Entscheidungen: Push oder Fold auf der Bubble, am Final Table und bei Pay Jumps.</p>
+  </div>
+  <ul>
+    <li>Zufällige Turniersituationen mit echten ICM-Berechnungen</li>
+    <li>Bubble, Final Table, Pay Jumps, Short Stack & Chip Lead</li>
+    <li>Erklärt warum Push oder Fold die bessere Entscheidung ist</li>
+    <li>Tastatur: <strong>P</strong> = Push, <strong>F</strong> = Fold, <strong>Enter/Space</strong> = Nächste Hand</li>
+  </ul>
+  <button class="btn-start" id="btnStart">Quiz starten →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="app">
+    <div class="main-panel">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="scenario-type" id="scenarioTypeBadge">Bubble</div>
+        <span style="color:var(--mut);font-size:13px;" id="scenarioDesc"></span>
+      </div>
+
+      <!-- POKER TABLE -->
+      <div class="table-wrap">
+        <div class="poker-table" id="pokerTable">
+          <div class="table-logo">GG POKER</div>
+          <!-- seats injected by JS -->
+        </div>
+      </div>
+
+      <!-- HERO HAND -->
+      <div class="hero-section">
+        <div class="cards" id="heroCards"></div>
+        <div class="hero-info">
+          <h2 id="heroHandName">A♠ K♥</h2>
+          <div class="hero-stack-info" id="heroStackInfo"></div>
+          <p style="color:var(--mut);font-size:13px;margin-top:8px;" id="heroContext"></p>
+        </div>
+      </div>
+
+      <!-- SITUATION -->
+      <div class="situation-box">
+        <h3>Situation</h3>
+        <p id="situationText"></p>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="action-row" id="actionRow">
+        <button class="btn-action btn-push" id="btnPush" onclick="answer('push')">
+          PUSH <span class="key-hint">[P]</span>
+        </button>
+        <button class="btn-action btn-fold" id="btnFold" onclick="answer('fold')">
+          FOLD <span class="key-hint">[F]</span>
+        </button>
+      </div>
+
+      <!-- RESULT -->
+      <div class="result-box" id="resultBox">
+        <div class="result-header">
+          <div class="result-icon" id="resultIcon"></div>
+          <div class="result-verdict" id="resultVerdict"></div>
+        </div>
+        <div class="icm-numbers" id="icmNumbers"></div>
+        <div class="result-explanation" id="resultExplanation"></div>
+        <div class="merksatz" id="merksatz"></div>
+        <button class="btn-next" id="btnNext" onclick="nextHand()">
+          Nächste Hand → <span class="key-hint" style="color:rgba(0,0,0,.5)">[Enter]</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Fortschritt</span>
+          <span id="progressLabel">0 / 10</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="payout-box">
+        <div class="box-title">Payout-Struktur</div>
+        <div id="payoutList"></div>
+      </div>
+
+      <div class="stacks-box">
+        <div class="box-title">Stacks</div>
+        <div id="stacksList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCOREBOARD -->
+<div id="scoreboard">
+  <h2>Quiz beendet!</h2>
+  <div class="final-score" id="finalScore">0</div>
+  <div class="final-pct" id="finalPct">von 10 Händen</div>
+  <div class="grade" id="finalGrade">C</div>
+  <p id="finalMsg"></p>
+  <button class="btn-start" onclick="restartQuiz()">Nochmal spielen →</button>
+  <a href="index.html" style="color:var(--mut);font-size:14px;">← Zurück zur Übersicht</a>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  ICM ENGINE  (Malmuth-Harville)
+// ═══════════════════════════════════════════════════════════
+
+function icmEquity(chips, payouts) {
+  const n = chips.length;
+  const total = chips.reduce((a,b) => a+b, 0);
+  if (total === 0) return chips.map(() => 0);
+
+  // memoize by sorted index list key
+  const memo = new Map();
+
+  function prob(remaining, placeIdx) {
+    // remaining = array of original player indices still in
+    // placeIdx = which payout slot we're filling (0-based)
+    if (placeIdx >= payouts.length || remaining.length === 0) return {};
+    const key = remaining.join(',') + '|' + placeIdx;
+    if (memo.has(key)) return memo.get(key);
+
+    const remTotal = remaining.reduce((s, i) => s + chips[i], 0);
+    const result = {};
+    for (const idx of remaining) result[idx] = 0;
+
+    for (const winner of remaining) {
+      const pWin = chips[winner] / remTotal;
+      // winner takes payouts[placeIdx]
+      result[winner] = (result[winner] || 0) + pWin * payouts[placeIdx];
+      // recurse for next place
+      const nextRemaining = remaining.filter(i => i !== winner);
+      const sub = prob(nextRemaining, placeIdx + 1);
+      for (const idx of nextRemaining) {
+        result[idx] = (result[idx] || 0) + pWin * (sub[idx] || 0);
+      }
+    }
+    memo.set(key, result);
+    return result;
+  }
+
+  const all = chips.map((_, i) => i);
+  const eq = prob(all, 0);
+  return chips.map((_, i) => eq[i] || 0);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CARDS & HANDS
+// ═══════════════════════════════════════════════════════════
+
+const SUITS = ['♠','♥','♦','♣'];
+const SUIT_COLORS = {'♠':'black','♥':'red','♦':'red','♣':'black'};
+const RANKS = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+
+// hand categories with equity vs random hand
+const HAND_POOL = [
+  // Pocket pairs
+  {name:'AA', cards:['A♠','A♥'], equity:0.853, strength:'premium'},
+  {name:'KK', cards:['K♠','K♥'], equity:0.823, strength:'premium'},
+  {name:'QQ', cards:['Q♠','Q♥'], equity:0.800, strength:'premium'},
+  {name:'JJ', cards:['J♠','J♥'], equity:0.773, strength:'strong'},
+  {name:'TT', cards:['T♠','T♥'], equity:0.751, strength:'strong'},
+  {name:'99', cards:['9♠','9♥'], equity:0.718, strength:'strong'},
+  {name:'88', cards:['8♠','8♥'], equity:0.692, strength:'medium'},
+  {name:'77', cards:['7♠','7♥'], equity:0.667, strength:'medium'},
+  {name:'66', cards:['6♠','6♥'], equity:0.636, strength:'medium'},
+  {name:'55', cards:['5♠','5♥'], equity:0.595, strength:'medium'},
+  {name:'44', cards:['4♠','4♥'], equity:0.564, strength:'weak'},
+  {name:'33', cards:['3♠','3♥'], equity:0.531, strength:'weak'},
+  {name:'22', cards:['2♠','2♥'], equity:0.503, strength:'weak'},
+  // Broadway
+  {name:'AKs', cards:['A♠','K♠'], equity:0.671, strength:'premium'},
+  {name:'AKo', cards:['A♠','K♥'], equity:0.651, strength:'premium'},
+  {name:'AQs', cards:['A♠','Q♠'], equity:0.661, strength:'strong'},
+  {name:'AQo', cards:['A♠','Q♥'], equity:0.640, strength:'strong'},
+  {name:'AJs', cards:['A♠','J♠'], equity:0.645, strength:'strong'},
+  {name:'ATo', cards:['A♠','T♥'], equity:0.619, strength:'strong'},
+  {name:'A9s', cards:['A♠','9♠'], equity:0.619, strength:'medium'},
+  {name:'A8s', cards:['A♠','8♠'], equity:0.605, strength:'medium'},
+  {name:'A5s', cards:['A♠','5♠'], equity:0.593, strength:'medium'},
+  {name:'A4o', cards:['A♠','4♥'], equity:0.555, strength:'weak'},
+  {name:'KQs', cards:['K♠','Q♠'], equity:0.633, strength:'strong'},
+  {name:'KQo', cards:['K♠','Q♥'], equity:0.611, strength:'strong'},
+  {name:'KJs', cards:['K♠','J♠'], equity:0.619, strength:'medium'},
+  {name:'KTo', cards:['K♠','T♥'], equity:0.588, strength:'medium'},
+  {name:'QJs', cards:['Q♠','J♠'], equity:0.598, strength:'medium'},
+  {name:'QTo', cards:['Q♠','T♥'], equity:0.570, strength:'medium'},
+  {name:'JTs', cards:['J♠','T♠'], equity:0.572, strength:'medium'},
+  // Suited connectors / other
+  {name:'T9s', cards:['T♠','9♠'], equity:0.541, strength:'weak'},
+  {name:'98s', cards:['9♠','8♠'], equity:0.524, strength:'weak'},
+  {name:'87s', cards:['8♠','7♠'], equity:0.504, strength:'weak'},
+  {name:'76s', cards:['7♠','6♠'], equity:0.487, strength:'weak'},
+  {name:'J9o', cards:['J♠','9♥'], equity:0.520, strength:'weak'},
+  {name:'K7o', cards:['K♠','7♥'], equity:0.555, strength:'weak'},
+  {name:'Q9o', cards:['Q♠','9♥'], equity:0.541, strength:'weak'},
+  {name:'T8s', cards:['T♠','8♠'], equity:0.516, strength:'weak'},
+  {name:'A2s', cards:['A♠','2♠'], equity:0.571, strength:'weak'},
+  {name:'K9s', cards:['K♠','9♠'], equity:0.590, strength:'medium'},
+  {name:'J8s', cards:['J♠','8♠'], equity:0.531, strength:'weak'},
+  {name:'96s', cards:['9♠','6♠'], equity:0.470, strength:'weak'},
+];
+
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  POSITION NAMES
+// ═══════════════════════════════════════════════════════════
+
+const POSITIONS_BY_COUNT = {
+  4: ['BTN/SB','BB','UTG','CO'],
+  5: ['SB','BB','UTG','CO','BTN'],
+  6: ['SB','BB','UTG','MP','CO','BTN'],
+  7: ['SB','BB','UTG','UTG+1','MP','CO','BTN'],
+  8: ['SB','BB','UTG','UTG+1','MP','HJ','CO','BTN'],
+  9: ['SB','BB','UTG','UTG+1','MP','HJ','CO','BTN','BTN+1'],
+};
+
+// ═══════════════════════════════════════════════════════════
+//  PAYOUT STRUCTURES
+// ═══════════════════════════════════════════════════════════
+
+function getPayouts(numPlayers, scenarioType) {
+  // Returns payout array in chips (relative units)
+  const totalPrize = 1000; // normalized
+  if (scenarioType === 'bubble' || numPlayers <= 4) {
+    // bubble: only top (numPlayers-1) get paid
+    const paid = numPlayers - 1;
+    if (paid === 3) return [500, 300, 200];
+    if (paid === 2) return [600, 400];
+    if (paid === 4) return [400, 280, 190, 130];
+    if (paid === 5) return [350, 240, 170, 130, 110];
+    return [600, 400];
+  }
+  if (numPlayers <= 5) return [500, 300, 200];
+  if (numPlayers === 6) return [420, 270, 180, 130];
+  if (numPlayers === 7) return [380, 250, 165, 115, 90];
+  if (numPlayers === 8) return [350, 230, 155, 110, 85, 70];
+  if (numPlayers === 9) return [320, 215, 145, 105, 82, 68, 65];
+  return [500, 300, 200];
+}
+
+// ═══════════════════════════════════════════════════════════
+//  OPPONENT CALLING RANGE (Nash-approximation)
+// ═══════════════════════════════════════════════════════════
+
+// Returns equity of hero's hand vs caller's range
+// Based on caller's effective stack in BB (wider range = more calls = lower hero equity)
+function callingEquity(heroEquity, callerStackBB, heroPushBB) {
+  // Caller calls wider when: short stack themselves, or pot is small relative to stack
+  // Approximate calling threshold
+  const potOdds = heroPushBB / (heroPushBB + heroPushBB); // ~33% pot odds
+  // Wider range -> lower average equity for hero
+  // If caller is very short (<8BB), they call very wide (~40% of hands)
+  // If caller is deep (>25BB), they call very tight (~15% of hands)
+  let callingRange; // fraction of hands
+  if (callerStackBB < 8) callingRange = 0.40;
+  else if (callerStackBB < 12) callingRange = 0.30;
+  else if (callerStackBB < 18) callingRange = 0.22;
+  else if (callerStackBB < 25) callingRange = 0.17;
+  else callingRange = 0.13;
+
+  // vs tighter range, hero equity improves a bit
+  const rangeAdjustment = (0.22 - callingRange) * 0.5; // small adjustment
+  return Math.min(0.95, Math.max(0.30, heroEquity + rangeAdjustment));
+}
+
+// Fold equity: probability all opponents fold
+function foldEquity(numOpponents, positions, heroPos) {
+  // simplified: depends on number of opponents and stack sizes
+  // More opponents = lower fold equity
+  const base = Math.pow(0.65, numOpponents);
+  return Math.min(0.90, Math.max(0.10, base + Math.random() * 0.05 - 0.025));
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SCENARIO GENERATOR
+// ═══════════════════════════════════════════════════════════
+
+const SCENARIO_TYPES = ['bubble','final-table','pay-jump','chip-lead','short-stack'];
+
+function generateScenario() {
+  const typeIdx = rand(0, 4);
+  const scenarioType = SCENARIO_TYPES[typeIdx];
+
+  let numPlayers;
+  if (scenarioType === 'bubble') numPlayers = rand(4, 7);
+  else numPlayers = rand(5, 9);
+
+  const positions = POSITIONS_BY_COUNT[numPlayers] || POSITIONS_BY_COUNT[6];
+  const heroSeat = rand(0, numPlayers - 1);
+
+  // Generate stacks based on scenario type
+  const stacks = [];
+  const avgStack = 25; // BB
+
+  for (let i = 0; i < numPlayers; i++) {
+    if (i === heroSeat) continue; // fill hero last
+    let stack;
+    if (scenarioType === 'bubble') {
+      stack = rand(5, 50);
+    } else if (scenarioType === 'short-stack') {
+      stack = rand(8, 45);
+    } else {
+      stack = rand(6, 55);
+    }
+    stacks.push(stack);
+  }
+
+  // Hero stack
+  let heroStack;
+  if (scenarioType === 'short-stack') {
+    heroStack = rand(4, 10);
+  } else if (scenarioType === 'chip-lead') {
+    heroStack = rand(30, 65);
+  } else {
+    heroStack = rand(5, 30);
+  }
+  stacks.splice(heroSeat, 0, heroStack);
+
+  const hand = pick(HAND_POOL);
+
+  // Payouts
+  const payouts = getPayouts(numPlayers, scenarioType);
+  const paidPlaces = payouts.length;
+
+  // Convert BB stacks to chip counts (1 BB = 100 chips)
+  const chips = stacks.map(s => s * 100);
+  const totalChips = chips.reduce((a,b) => a+b, 0);
+
+  return {
+    type: scenarioType,
+    numPlayers,
+    positions,
+    heroSeat,
+    stacks, // in BB
+    chips,
+    totalChips,
+    hand,
+    payouts,
+    paidPlaces,
+    heroPosition: positions[heroSeat],
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ICM EV CALCULATION
+// ═══════════════════════════════════════════════════════════
+
+function calculateDecision(scenario) {
+  const {chips, payouts, heroSeat, stacks, hand, numPlayers, positions} = scenario;
+
+  // Current ICM equity
+  const currentEq = icmEquity(chips, payouts);
+  const heroCurrentEq = currentEq[heroSeat];
+
+  // Find most dangerous opponent to push into (worst case: someone calls)
+  // Pick the opponent most likely to call (biggest stack that covers, or first caller)
+  let callerSeat = -1;
+  let callerStack = 0;
+  for (let i = 0; i < numPlayers; i++) {
+    if (i === heroSeat) continue;
+    if (stacks[i] > callerStack) {
+      callerStack = stacks[i];
+      callerSeat = i;
+    }
+  }
+
+  // Chip EV calculation
+  const heroStackBB = stacks[heroSeat];
+  const pot = heroStackBB + 1 + 0.5; // push + BB + SB (approximate antes)
+  const chipEvPush = heroStackBB; // if everyone folds, win the blinds
+
+  // ICM EV (Fold): hero keeps current stack, nothing changes
+  const icmEvFold = heroCurrentEq;
+
+  // ICM EV (Push): weighted by fold equity + call scenarios
+  const numOpps = numPlayers - 1;
+  const foldEq = foldEquity(numOpps, positions, scenario.heroPosition);
+
+  // Scenario A: Everyone folds
+  const chipsIfFoldWin = [...chips];
+  chipsIfFoldWin[heroSeat] += 150; // win ~1.5BB in blinds/antes
+  const eqFoldWin = icmEquity(chipsIfFoldWin, payouts);
+  const icmFoldWin = eqFoldWin[heroSeat];
+
+  // Scenario B: Called and hero WINS
+  const callerEffStack = Math.min(stacks[heroSeat], callerStack) * 100;
+  const chipsIfWin = [...chips];
+  chipsIfWin[heroSeat] += callerEffStack;
+  chipsIfWin[callerSeat] = Math.max(0, chips[callerSeat] - callerEffStack);
+  const eqWin = icmEquity(chipsIfWin, payouts);
+  const icmWin = eqWin[heroSeat];
+
+  // Scenario C: Called and hero LOSES
+  const chipsIfLose = [...chips];
+  chipsIfLose[callerSeat] += Math.min(chips[heroSeat], callerEffStack);
+  chipsIfLose[heroSeat] = Math.max(0, chips[heroSeat] - callerEffStack);
+  const eqLose = icmEquity(chipsIfLose, payouts);
+  const icmLose = eqLose[heroSeat];
+
+  // Hero equity vs caller range
+  const heroEqVsCaller = callingEquity(hand.equity, callerStack, heroStackBB);
+
+  // ICM EV Push = foldEq * icmFoldWin + (1-foldEq) * [heroEq * icmWin + (1-heroEq) * icmLose]
+  const callEq = 1 - foldEq;
+  const icmEvPush = foldEq * icmFoldWin + callEq * (heroEqVsCaller * icmWin + (1-heroEqVsCaller) * icmLose);
+
+  // Chip EV push (simplified)
+  const chipEvPushFull = foldEq * (heroStackBB + 1.5) + callEq * (heroEqVsCaller * (heroStackBB + callerStack) - (1-heroEqVsCaller) * heroStackBB);
+  const chipEvFold = heroStackBB;
+
+  const correctAction = icmEvPush >= icmEvFold ? 'push' : 'fold';
+  const margin = Math.abs(icmEvPush - icmEvFold);
+  const isClose = margin < 15; // within $15 is considered close
+
+  return {
+    correctAction,
+    icmEvPush,
+    icmEvFold,
+    chipEvPush: chipEvPushFull,
+    chipEvFold,
+    heroCurrentEq,
+    foldEq,
+    heroEqVsCaller,
+    callerSeat,
+    callerStack,
+    isClose,
+    margin,
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════════
+
+function formatMoney(val) {
+  return '$' + val.toFixed(0);
+}
+
+function cardHTML(cardStr) {
+  // "A♠" or "K♥" etc.
+  const rank = cardStr.slice(0, -1); // everything before last char
+  const suit = cardStr.slice(-1);
+  const color = SUIT_COLORS[suit] || 'black';
+  return `<div class="card ${color}"><div class="rank">${rank}</div><div class="suit">${suit}</div></div>`;
+}
+
+// Seat positions around an oval table (percentage of table dimensions)
+function seatPositions(n) {
+  // Returns [{x, y}] as percentage from top-left of table
+  // We place seats around an ellipse
+  const positions = [];
+  for (let i = 0; i < n; i++) {
+    const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+    const x = 50 + 55 * Math.cos(angle); // 55% of half-width
+    const y = 50 + 48 * Math.sin(angle); // 48% of half-height
+    positions.push({x, y});
+  }
+  return positions;
+}
+
+function typeLabel(type) {
+  const labels = {
+    'bubble': 'Bubble',
+    'final-table': 'Final Table',
+    'pay-jump': 'Pay Jump',
+    'chip-lead': 'Chip Lead',
+    'short-stack': 'Short Stack',
+  };
+  return labels[type] || type;
+}
+
+function typeClass(type) { return type; }
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER SCENARIO
+// ═══════════════════════════════════════════════════════════
+
+let currentScenario = null;
+let currentDecision = null;
+let answered = false;
+
+// Score state
+let totalHands = 0;
+let correctHands = 0;
+let streak = 0;
+const TOTAL_QUESTIONS = 10;
+
+function renderScenario(scenario, decision) {
+  currentScenario = scenario;
+  currentDecision = decision;
+  answered = false;
+
+  // Type badge
+  const badge = document.getElementById('scenarioTypeBadge');
+  badge.textContent = typeLabel(scenario.type);
+  badge.className = 'scenario-type ' + typeClass(scenario.type);
+
+  // Scenario desc
+  const desc = document.getElementById('scenarioDesc');
+  const paidPlaces = scenario.paidPlaces;
+  desc.textContent = `${scenario.numPlayers} Spieler · Top ${paidPlaces} bezahlt`;
+
+  // Render table
+  renderTable(scenario);
+
+  // Hero hand
+  const heroCards = document.getElementById('heroCards');
+  heroCards.innerHTML = scenario.hand.cards.map(cardHTML).join('');
+
+  document.getElementById('heroHandName').textContent = scenario.hand.name;
+
+  // Hero stack info pills
+  const heroStackInfo = document.getElementById('heroStackInfo');
+  const pos = scenario.heroPosition;
+  const stackBB = scenario.stacks[scenario.heroSeat];
+  heroStackInfo.innerHTML = `
+    <span class="info-pill pos">${pos}</span>
+    <span class="info-pill">${stackBB} BB</span>
+    <span class="info-pill">${scenario.hand.equity > 0.60 ? '💪 Stark' : scenario.hand.equity > 0.50 ? '⚖️ Mittel' : '📉 Schwach'}</span>
+  `;
+
+  // Hero context
+  document.getElementById('heroContext').textContent =
+    `Equity vs. Random: ~${Math.round(scenario.hand.equity * 100)}%`;
+
+  // Situation text
+  document.getElementById('situationText').textContent = buildSituationText(scenario, decision);
+
+  // Payout list
+  renderPayouts(scenario, decision);
+
+  // Stacks list
+  renderStacks(scenario);
+
+  // Reset buttons
+  document.getElementById('btnPush').disabled = false;
+  document.getElementById('btnFold').disabled = false;
+
+  // Hide result
+  const rb = document.getElementById('resultBox');
+  rb.className = 'result-box';
+
+  // Update progress
+  updateProgress();
+}
+
+function buildSituationText(scenario, decision) {
+  const {type, stacks, heroSeat, numPlayers, positions, paidPlaces} = scenario;
+  const heroStack = stacks[heroSeat];
+  const blinds = '100/200';
+
+  let typeText = '';
+  if (type === 'bubble') {
+    typeText = `Du bist auf der Bubble (${numPlayers} Spieler, ${paidPlaces} werden bezahlt). Jede Entscheidung hat ICM-Gewicht.`;
+  } else if (type === 'final-table') {
+    typeText = `Ihr seid am Final Table (${numPlayers} Spieler). Die Payout-Unterschiede sind groß.`;
+  } else if (type === 'pay-jump') {
+    typeText = `Ihr nähert euch einem bedeutenden Pay Jump. ICM-Druck ist erhöht.`;
+  } else if (type === 'chip-lead') {
+    typeText = `Du bist Chip Leader mit ${heroStack} BB. Dein ICM-Wert ist hoch – Vorsicht beim All-in-Risiko.`;
+  } else if (type === 'short-stack') {
+    typeText = `Du bist kurzer Stack mit nur ${heroStack} BB. Push/Fold-Modus ist angesagt.`;
+  }
+
+  const callerPos = positions[decision.callerSeat];
+  return `${typeText} Es ist dein Zug. Alle Spieler vor dir haben gefoldet. Blinds: ${blinds}+Ante. ${callerPos} (${decision.callerStack} BB) sitzt hinter dir.`;
+}
+
+function renderTable(scenario) {
+  const table = document.getElementById('pokerTable');
+  // Remove old seats and dealer button
+  table.querySelectorAll('.seat, .dealer-btn-marker').forEach(el => el.remove());
+
+  const positions = seatPositions(scenario.numPlayers);
+  const tableW = table.offsetWidth || 480;
+  const tableH = table.offsetHeight || 260;
+
+  // Dealer at seat 0 (BTN usually)
+  const dealerSeat = 0;
+
+  positions.forEach((pos, i) => {
+    const seat = document.createElement('div');
+    seat.className = 'seat';
+
+    // Add position class for SB/BB
+    const posName = scenario.positions[i];
+    if (posName === 'SB' || posName === 'BTN/SB') seat.classList.add('blind-sb');
+    if (posName === 'BB') seat.classList.add('blind-bb');
+    if (i === scenario.heroSeat) seat.classList.add('hero');
+
+    const stackBB = scenario.stacks[i];
+    const maxStack = Math.max(...scenario.stacks);
+    const barPct = Math.round((stackBB / maxStack) * 100);
+
+    const card = document.createElement('div');
+    card.className = 'seat-card';
+    if (posName === 'SB' || posName === 'BTN/SB') card.setAttribute('data-blind', 'SB');
+    if (posName === 'BB') card.setAttribute('data-blind', 'BB');
+
+    card.innerHTML = `
+      <div class="seat-pos">${posName}</div>
+      <div class="seat-stack">${stackBB} BB</div>
+      <div class="seat-bar-wrap"><div class="seat-bar" style="width:${barPct}%"></div></div>
+    `;
+    seat.appendChild(card);
+
+    // Position the seat
+    seat.style.left = pos.x + '%';
+    seat.style.top = pos.y + '%';
+
+    table.appendChild(seat);
+  });
+
+  // Dealer button near seat 0
+  if (positions.length > 0) {
+    const dp = positions[dealerSeat];
+    const dbtn = document.createElement('div');
+    dbtn.className = 'dealer-btn-marker';
+    dbtn.textContent = 'D';
+    // slightly offset from the seat
+    dbtn.style.left = (dp.x + 5) + '%';
+    dbtn.style.top = (dp.y + 5) + '%';
+    table.appendChild(dbtn);
+  }
+}
+
+function renderPayouts(scenario, decision) {
+  const list = document.getElementById('payoutList');
+  const {payouts, stacks, heroSeat, numPlayers} = scenario;
+  const totalPrize = payouts.reduce((a,b) => a+b, 0);
+
+  // Calculate current place (by chips)
+  const sortedStacks = [...stacks].sort((a,b) => b-a);
+  const heroRank = sortedStacks.indexOf(stacks[heroSeat]) + 1;
+
+  let html = '';
+  for (let i = 0; i < payouts.length; i++) {
+    const isHeroRange = heroRank <= payouts.length;
+    html += `<div class="payout-row ${i === heroRank-1 ? 'hero-place' : ''}">
+      <span class="place">${i+1}. Platz</span>
+      <span class="amount">${formatMoney(payouts[i])}</span>
+    </div>`;
+  }
+  // Show eliminated (unpaid)
+  if (numPlayers > payouts.length) {
+    html += `<div class="payout-row">
+      <span class="place">${payouts.length+1}.-${numPlayers}. Platz</span>
+      <span class="eliminated">Nichts</span>
+    </div>`;
+  }
+  list.innerHTML = html;
+}
+
+function renderStacks(scenario) {
+  const list = document.getElementById('stacksList');
+  const {stacks, positions, heroSeat} = scenario;
+  const maxStack = Math.max(...stacks);
+
+  let html = '';
+  stacks.forEach((s, i) => {
+    const isHero = i === heroSeat;
+    const barPct = Math.round((s / maxStack) * 100);
+    html += `<div class="stack-row ${isHero ? 'hero-name-row' : ''}">
+      <div class="stack-pos-label">${positions[i]}</div>
+      <div class="stack-name ${isHero ? 'hero-name' : ''}">${isHero ? 'Hero' : 'Villain'}</div>
+      <div class="stack-minibar"><div class="stack-minibar-fill" style="width:${barPct}%"></div></div>
+      <div class="stack-bb">${s} BB</div>
+    </div>`;
+  });
+  list.innerHTML = html;
+}
+
+function updateProgress() {
+  const pct = (totalHands / TOTAL_QUESTIONS) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${totalHands} / ${TOTAL_QUESTIONS}`;
+  const correct = correctHands;
+  const total = totalHands;
+  document.getElementById('scoreDisplay').textContent =
+    total === 0 ? '0/0' : `${correct}/${total} · ${Math.round(correct/total*100)}%`;
+  document.getElementById('streakNum').textContent = streak;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ANSWER HANDLER
+// ═══════════════════════════════════════════════════════════
+
+function answer(action) {
+  if (answered) return;
+  answered = true;
+
+  document.getElementById('btnPush').disabled = true;
+  document.getElementById('btnFold').disabled = true;
+
+  const d = currentDecision;
+  const correct = action === d.correctAction;
+
+  totalHands++;
+  if (correct) {
+    correctHands++;
+    streak++;
+  } else {
+    streak = 0;
+  }
+
+  updateProgress();
+
+  // Show result
+  const rb = document.getElementById('resultBox');
+  rb.className = 'result-box show ' + (correct ? 'correct' : 'wrong');
+
+  document.getElementById('resultIcon').textContent = correct ? '✓' : '✗';
+  document.getElementById('resultVerdict').textContent = correct
+    ? (d.isClose ? 'Richtig – war aber knapp!' : 'Richtig!')
+    : (d.isClose ? 'Falsch – war aber sehr knapp!' : 'Falsch!');
+
+  // ICM numbers
+  const better = d.correctAction === 'push' ? 'push' : 'fold';
+  const icmPushClass = d.icmEvPush >= d.icmEvFold ? 'better' : 'worse';
+  const icmFoldClass = d.icmEvFold >= d.icmEvPush ? 'better' : 'worse';
+
+  document.getElementById('icmNumbers').innerHTML = `
+    <div class="icm-num-box">
+      <div class="label">ICM EV Push</div>
+      <div class="val ${icmPushClass}">${formatMoney(d.icmEvPush)}</div>
+    </div>
+    <div class="icm-num-box">
+      <div class="label">ICM EV Fold</div>
+      <div class="val ${icmFoldClass}">${formatMoney(d.icmEvFold)}</div>
+    </div>
+    <div class="icm-num-box">
+      <div class="label">Chip EV Push</div>
+      <div class="val">${d.chipEvPush >= d.chipEvFold ? '+' : ''}${(d.chipEvPush - d.chipEvFold).toFixed(1)} BB</div>
+    </div>
+  `;
+
+  // Explanation
+  document.getElementById('resultExplanation').innerHTML = buildExplanation(currentScenario, d, action);
+
+  // Merksatz
+  document.getElementById('merksatz').textContent = buildMerksatz(currentScenario, d);
+
+  rb.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function buildExplanation(sc, d, userAction) {
+  const {heroSeat, stacks, positions, hand, type, paidPlaces, numPlayers} = sc;
+  const heroStack = stacks[heroSeat];
+  const callerPos = positions[d.callerSeat];
+  const diff = Math.abs(d.icmEvPush - d.icmEvFold).toFixed(0);
+
+  let lines = [];
+
+  // ICM context
+  if (type === 'bubble') {
+    lines.push(`Auf der Bubble kostet ein Ausscheiden den kompletten ITM-Bonus. ICM-Druck ist maximal.`);
+  } else if (type === 'chip-lead') {
+    lines.push(`Als Chip Leader hast du hohen ICM-Wert. Ein verlorenes All-in würde dich deutlich zurückwerfen.`);
+  } else if (type === 'final-table') {
+    lines.push(`Am Final Table sind die Preissprünge groß – jeder Platz zählt mehr als reine Chip-Equity.`);
+  } else if (type === 'short-stack') {
+    lines.push(`Mit ${heroStack} BB bist du im Push/Fold-Bereich. Fold-Equity ist noch vorhanden.`);
+  } else {
+    lines.push(`Beim Pay Jump erhöht sich dein ICM-Wert bei jedem Ausscheiden eines anderen Spielers.`);
+  }
+
+  // Push/fold reasoning
+  if (d.correctAction === 'push') {
+    lines.push(`<strong>Push ist korrekt.</strong> ICM EV Push (${formatMoney(d.icmEvPush)}) schlägt Fold (${formatMoney(d.icmEvFold)}) um ${diff}$. Fold-Equity ~${Math.round(d.foldEq*100)}%, deine Equity wenn gecallt ~${Math.round(d.heroEqVsCaller*100)}% vs. ${callerPos}s Range.`);
+  } else {
+    lines.push(`<strong>Fold ist korrekt.</strong> ICM EV Fold (${formatMoney(d.icmEvFold)}) schlägt Push (${formatMoney(d.icmEvPush)}) um ${diff}$. ${hand.name} hat zu wenig Equity (~${Math.round(d.heroEqVsCaller*100)}%) wenn gecallt, und das ICM-Risiko überwiegt.`);
+  }
+
+  // Chip EV vs ICM
+  const chipDiff = d.chipEvPush - d.chipEvFold;
+  if (chipDiff > 0 && d.correctAction === 'fold') {
+    lines.push(`Interessant: Chip-EV spricht für Push (+${chipDiff.toFixed(1)} BB), aber ICM-EV für Fold. Das ist der ICM-Druck in Aktion!`);
+  } else if (chipDiff < 0 && d.correctAction === 'push') {
+    lines.push(`Chip-EV ist leicht negativ, aber ICM-EV spricht für Push – z.B. durch die Bubbledynamik.`);
+  }
+
+  if (d.isClose) {
+    lines.push(`Differenz von nur ${diff}$ – das war ein echter Grenzfall. Solver würden hier möglicherweise mixen.`);
+  }
+
+  return lines.map(l => `<p style="margin-bottom:6px;">${l}</p>`).join('');
+}
+
+function buildMerksatz(sc, d) {
+  const heroStack = sc.stacks[sc.heroSeat];
+  const hand = sc.hand;
+
+  if (sc.type === 'bubble' && d.correctAction === 'fold') {
+    return `Auf der Bubble gilt: Überleben schlägt Chips sammeln. ICM-Druck zwingt dich zur engeren Range.`;
+  }
+  if (sc.type === 'bubble' && d.correctAction === 'push') {
+    return `Auch auf der Bubble gibt es Hände, die Push erfordern – besonders wenn Fold-Equity hoch ist.`;
+  }
+  if (sc.type === 'chip-lead') {
+    return `Als Chip Leader musst du deinen ICM-Vorteil schützen. Meide unnötige All-in-Risiken.`;
+  }
+  if (sc.type === 'short-stack' && heroStack < 8) {
+    return `Unter 8 BB: Push-or-Fold ist Pflicht. Warte auf einen guten Spot, aber nicht zu lange!`;
+  }
+  if (sc.type === 'pay-jump') {
+    return `Pay Jumps erhöhen den Wert des Überlebens. Kalkuliere immer den Gewinn durch Ausscheiden anderer.`;
+  }
+  if (hand.strength === 'premium') {
+    return `Premium Hände spielst du in der Regel immer als Push – der Wert überwiegt das ICM-Risiko.`;
+  }
+  return `ICM-EV ≠ Chip-EV. Am Turniertisch zählt nicht nur der Chip-Gewinn, sondern der Preisgeld-Wert.`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  GAME FLOW
+// ═══════════════════════════════════════════════════════════
+
+function nextHand() {
+  if (totalHands >= TOTAL_QUESTIONS) {
+    showScoreboard();
+    return;
+  }
+  const sc = generateScenario();
+  const dec = calculateDecision(sc);
+  renderScenario(sc, dec);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showScoreboard() {
+  document.getElementById('quiz').classList.remove('active');
+  const sb = document.getElementById('scoreboard');
+  sb.classList.add('show');
+
+  const pct = Math.round((correctHands / TOTAL_QUESTIONS) * 100);
+  document.getElementById('finalScore').textContent = correctHands;
+  document.getElementById('finalPct').textContent = `von ${TOTAL_QUESTIONS} Händen richtig (${pct}%)`;
+
+  let grade, msg;
+  if (pct >= 90) {
+    grade = 'A'; msg = 'Ausgezeichnet! Du verstehst ICM auf hohem Niveau. Dein Chip Lead bleibt dir sicher.';
+  } else if (pct >= 70) {
+    grade = 'B'; msg = 'Gut gemacht! Du hast ein solides ICM-Verständnis. Übe weiter die Grenzfälle.';
+  } else if (pct >= 50) {
+    grade = 'C'; msg = 'Ausbaufähig. Achte besonders auf den Unterschied zwischen Chip-EV und ICM-EV.';
+  } else {
+    grade = 'D'; msg = 'Hier ist noch Potential. Fokus auf Bubble- und Pay-Jump-Situationen – die sind am häufigsten.';
+  }
+
+  const gradeEl = document.getElementById('finalGrade');
+  gradeEl.textContent = `Note: ${grade}`;
+  gradeEl.className = `grade ${grade}`;
+  document.getElementById('finalMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  totalHands = 0;
+  correctHands = 0;
+  streak = 0;
+  document.getElementById('scoreboard').classList.remove('show');
+  document.getElementById('quiz').classList.add('active');
+  updateProgress();
+  nextHand();
+}
+
+function startQuiz() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('quiz').classList.add('active');
+  document.getElementById('scoreBox').style.display = 'flex';
+  updateProgress();
+  nextHand();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KEYBOARD
+// ═══════════════════════════════════════════════════════════
+
+document.addEventListener('keydown', e => {
+  // Don't fire if intro is visible
+  if (document.getElementById('intro').style.display !== 'none') {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      startQuiz();
+    }
+    return;
+  }
+
+  if (!answered) {
+    if (e.key === 'p' || e.key === 'P') { e.preventDefault(); answer('push'); }
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); answer('fold'); }
+  } else {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      nextHand();
+    }
+  }
+});
+
+document.getElementById('btnStart').addEventListener('click', startQuiz);
+</script>
+</body>
+</html>

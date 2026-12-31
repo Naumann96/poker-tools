@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Session-Review · CreeD_XCVI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0b0d12; --pan:#12151d; --pan2:#181c26; --line:#252a36;
+    --txt:#eef0f3; --mut:#8b93a3; --acc:#00e1a8;
+    --gut:#2fd27a; --knapp:#ffb547; --fehler:#ff5a5f;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { min-height:100%; background:var(--bg); color:var(--txt); font:14px "Inter","Segoe UI",system-ui,sans-serif; }
+  button { font:inherit; cursor:pointer; }
+  a { color:inherit; text-decoration:none; }
+
+  /* Header */
+  header {
+    display:flex; align-items:center; gap:18px; padding:12px 24px;
+    border-bottom:1px solid var(--line); background:var(--pan);
+    position:sticky; top:0; z-index:100;
+  }
+  header h1 { font:700 18px "Bahnschrift","Inter","Segoe UI",sans-serif; letter-spacing:.08em; }
+  header h1 span { color:var(--acc); }
+  .back-link { color:var(--mut); font-size:18px; line-height:1; transition:color .15s; }
+  .back-link:hover { color:var(--acc); }
+
+  /* Ordner-Bereich */
+  .folder-bar {
+    display:flex; align-items:center; gap:12px; padding:16px 24px;
+    border-bottom:1px solid var(--line); background:var(--pan); flex-wrap:wrap;
+  }
+  .btn-pick {
+    display:inline-flex; align-items:center; gap:8px; padding:9px 18px;
+    border-radius:8px; border:1px solid var(--acc); background:rgba(0,225,168,.08);
+    color:var(--acc); font-weight:600; font-size:14px; transition:background .15s;
+  }
+  .btn-pick:hover { background:rgba(0,225,168,.18); }
+  .folder-hint { color:var(--mut); font-size:13px; }
+  #folder-name { color:var(--txt); font-size:13px; font-weight:500; }
+
+  /* Platzhalter */
+  .placeholder {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:60vh; gap:20px; padding:40px 24px; text-align:center;
+  }
+  .placeholder-icon { font-size:56px; opacity:.25; }
+  .placeholder h2 { font-size:22px; color:var(--mut); font-weight:500; }
+  .placeholder p { color:var(--mut); font-size:14px; line-height:1.7; max-width:400px; }
+  .placeholder ol { text-align:left; color:var(--mut); font-size:14px; line-height:2; padding-left:20px; }
+
+  /* Dashboard */
+  #dashboard { padding:24px; display:flex; flex-direction:column; gap:28px; }
+  #dashboard.hidden { display:none; }
+  #placeholder.hidden { display:none; }
+
+  /* Section-Titel */
+  .sec-title {
+    font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--mut); margin-bottom:14px;
+  }
+
+  /* Karten-Grid */
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .card {
+    background:var(--pan); border:1px solid var(--line); border-radius:12px;
+    padding:18px 20px;
+  }
+  .card-label { font-size:12px; color:var(--mut); margin-bottom:6px; }
+  .card-value { font-size:32px; font-weight:700; line-height:1; }
+  .card-sub { font-size:12px; color:var(--mut); margin-top:4px; }
+  .card-value.gut { color:var(--gut); }
+  .card-value.knapp { color:var(--knapp); }
+  .card-value.fehler { color:var(--fehler); }
+
+  /* Verdict-Balken */
+  .verdict-bar {
+    display:flex; height:8px; border-radius:99px; overflow:hidden; gap:1px; margin-top:10px;
+  }
+  .verdict-bar .seg { height:100%; transition:width .4s; }
+  .seg.gut { background:var(--gut); }
+  .seg.knapp { background:var(--knapp); }
+  .seg.fehler { background:var(--fehler); }
+
+  /* Monats-Chart */
+  .chart-wrap {
+    background:var(--pan); border:1px solid var(--line); border-radius:12px; padding:20px;
+    overflow-x:auto;
+  }
+  #month-chart { display:block; width:100%; }
+
+  /* Kategorien */
+  .cat-list { display:flex; flex-direction:column; gap:8px; }
+  .cat-row {
+    background:var(--pan); border:1px solid var(--line); border-radius:10px;
+    padding:12px 16px;
+  }
+  .cat-row.top-fehler { border-color:rgba(255,90,95,.35); }
+  .cat-header { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .cat-name { font-weight:600; font-size:14px; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cat-count { font-size:13px; color:var(--mut); white-space:nowrap; }
+  .cat-badge { font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px; border-radius:4px; }
+  .cat-badge.top { background:rgba(255,90,95,.18); color:var(--fehler); }
+  .cat-mini-bar { display:flex; height:6px; border-radius:99px; overflow:hidden; gap:1px; }
+
+  /* Letzte Fehler */
+  .fehler-list { display:flex; flex-direction:column; gap:8px; }
+  .fehler-row {
+    background:var(--pan); border:1px solid var(--line); border-left:3px solid var(--fehler);
+    border-radius:0 10px 10px 0; padding:12px 16px;
+    display:grid; grid-template-columns:1fr auto; gap:4px 12px;
+  }
+  .fehler-title { font-weight:600; font-size:14px; }
+  .fehler-cat { font-size:12px; color:var(--mut); }
+  .fehler-date { font-size:12px; color:var(--mut); white-space:nowrap; grid-row:1; }
+  .fehler-summary { font-size:13px; color:var(--mut); line-height:1.5; grid-column:1/-1; margin-top:4px; }
+
+  /* Fortschritt */
+  .progress-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+  .prog-card {
+    background:var(--pan); border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+  }
+  .prog-label { font-size:12px; color:var(--mut); margin-bottom:8px; }
+  .prog-value { font-size:26px; font-weight:700; }
+  .prog-arrow { font-size:20px; margin-left:6px; }
+  .prog-arrow.up { color:var(--gut); }
+  .prog-arrow.down { color:var(--fehler); }
+  .prog-arrow.flat { color:var(--mut); }
+  .prog-compare { font-size:12px; color:var(--mut); margin-top:4px; }
+
+  /* Responsive */
+  @media (max-width:640px) {
+    header { padding:10px 16px; }
+    #dashboard { padding:16px; gap:20px; }
+    .folder-bar { padding:12px 16px; }
+    .card-value { font-size:26px; }
+  }
+
+  .loading { text-align:center; padding:60px; color:var(--mut); font-size:15px; }
+  .err-msg { background:rgba(255,90,95,.1); border:1px solid rgba(255,90,95,.3); border-radius:8px; padding:12px 16px; color:var(--fehler); font-size:13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-link" title="Zurück">←</a>
+  <h1>⊞ <span>SESSION</span>-REVIEW</h1>
+</header>
+
+<div class="folder-bar">
+  <button class="btn-pick" id="btn-pick">📁 Analyse-Ordner wählen</button>
+  <span class="folder-hint" id="folder-hint">Noch kein Ordner gewählt</span>
+  <span id="folder-name"></span>
+</div>
+
+<div id="placeholder" class="placeholder">
+  <div class="placeholder-icon">📊</div>
+  <h2>Kein Ordner gewählt</h2>
+  <p>Wähle deinen <strong>Analyse-Ordner</strong> (z.&nbsp;B. <code>C:\Users\...\Pictures\Poker\Analyse</code>).<br>Die App liest alle Monats-Unterordner und zeigt dein Dashboard.</p>
+  <ol>
+    <li>Klick auf "Analyse-Ordner wählen"</li>
+    <li>Navigiere zu deinem Poker-Analyse-Ordner</li>
+    <li>Bestätige die Freigabe</li>
+  </ol>
+</div>
+
+<div id="dashboard" class="hidden">
+
+  <section>
+    <div class="sec-title">Übersicht gesamt</div>
+    <div class="cards-grid" id="overview-cards"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">Monats-Trend</div>
+    <div class="chart-wrap">
+      <canvas id="month-chart" height="0"></canvas>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Häufigste Baustellen</div>
+    <div class="cat-list" id="cat-list"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">Letzte Fehler</div>
+    <div class="fehler-list" id="fehler-list"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">Fortschritt</div>
+    <div class="progress-grid" id="progress-grid"></div>
+  </section>
+
+</div>
+
+<script>
+// ---- Daten laden ----
+
+async function loadData(dirHandle) {
+  const months = [];
+  for await (const [name, handle] of dirHandle.entries()) {
+    if (handle.kind !== 'directory') continue;
+    if (!/^\d{4}-\d{2}$/.test(name)) continue;
+    try {
+      const fileHandle = await handle.getFileHandle('analyse.json');
+      const file = await fileHandle.getFile();
+      const text = await file.text();
+      const json = JSON.parse(text);
+      months.push({ month: name, data: json });
+    } catch {
+      // Kein analyse.json in diesem Ordner – überspringen
+    }
+  }
+  months.sort((a, b) => a.month.localeCompare(b.month));
+  return months;
+}
+
+// ---- Hilfsfunktionen ----
+
+function handList(months) {
+  const all = [];
+  for (const { month, data } of months) {
+    const hands = data.hands || {};
+    for (const [file, h] of Object.entries(hands)) {
+      all.push({ file, month, ...h });
+    }
+  }
+  return all;
+}
+
+function pct(n, total) {
+  if (!total) return 0;
+  return Math.round(n / total * 100);
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric' });
+}
+
+function fmtMonth(ym) {
+  const [y, m] = ym.split('-');
+  const months = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  return `${months[parseInt(m,10)-1]} ${y}`;
+}
+
+// ---- Render: Übersicht ----
+
+function renderOverview(hands) {
+  const total = hands.length;
+  const gut = hands.filter(h => h.verdict === 'gut').length;
+  const knapp = hands.filter(h => h.verdict === 'knapp').length;
+  const fehler = hands.filter(h => h.verdict === 'fehler').length;
+  const done = hands.filter(h => h.doneAt).length;
+  const open = total - done;
+
+  const barW = (v) => total ? Math.max(1, v / total * 100) + '%' : '0%';
+
+  const cards = [
+    { label: 'Analysiert gesamt', value: total, cls: '', sub: '' },
+    { label: 'Gut', value: gut, cls: 'gut', sub: `${pct(gut,total)} %` },
+    { label: 'Knapp', value: knapp, cls: 'knapp', sub: `${pct(knapp,total)} %` },
+    { label: 'Fehler', value: fehler, cls: 'fehler', sub: `${pct(fehler,total)} %` },
+    { label: 'Erledigt', value: done, cls: '', sub: `${pct(done,total)} %` },
+    { label: 'Offen', value: open, cls: '', sub: `${pct(open,total)} %` },
+  ];
+
+  const container = document.getElementById('overview-cards');
+  container.innerHTML = cards.map(c => `
+    <div class="card">
+      <div class="card-label">${c.label}</div>
+      <div class="card-value ${c.cls}">${c.value}</div>
+      ${c.sub ? `<div class="card-sub">${c.sub}</div>` : ''}
+      ${c.label === 'Analysiert gesamt' ? `
+        <div class="verdict-bar" style="margin-top:12px">
+          <div class="seg gut" style="width:${barW(gut)}"></div>
+          <div class="seg knapp" style="width:${barW(knapp)}"></div>
+          <div class="seg fehler" style="width:${barW(fehler)}"></div>
+        </div>` : ''}
+    </div>`).join('');
+}
+
+// ---- Render: Monats-Chart (Canvas) ----
+
+function renderChart(months) {
+  const canvas = document.getElementById('month-chart');
+  const dpr = window.devicePixelRatio || 1;
+
+  if (!months.length) { canvas.height = 0; return; }
+
+  const ROW_H = 36;
+  const LABEL_W = 80;
+  const PAD = { top: 10, right: 20, bottom: 10, left: 10 };
+  const GAP = 6;
+  const BAR_H = 20;
+
+  const cssW = canvas.parentElement.clientWidth - 40;
+  const cssH = PAD.top + months.length * (ROW_H) + PAD.bottom;
+
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  canvas.width = cssW * dpr;
+  canvas.height = cssH * dpr;
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const maxHands = Math.max(...months.map(m => {
+    const h = m.data.hands || {};
+    return Object.keys(h).length;
+  }), 1);
+
+  const barAreaW = cssW - LABEL_W - PAD.left - PAD.right;
+
+  months.forEach(({ month, data }, i) => {
+    const hands = Object.values(data.hands || {});
+    const gut = hands.filter(h => h.verdict === 'gut').length;
+    const knapp = hands.filter(h => h.verdict === 'knapp').length;
+    const fehler = hands.filter(h => h.verdict === 'fehler').length;
+    const total = hands.length;
+
+    const y = PAD.top + i * ROW_H;
+    const barY = y + (ROW_H - BAR_H) / 2;
+    const barX = PAD.left + LABEL_W;
+
+    // Label
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--mut').trim() || '#8b93a3';
+    ctx.font = '12px Inter, Segoe UI, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(fmtMonth(month), PAD.left + LABEL_W - 10, y + ROW_H / 2);
+
+    // Background track
+    ctx.fillStyle = '#1a1e28';
+    const radius = 4;
+    roundRect(ctx, barX, barY, barAreaW, BAR_H, radius);
+    ctx.fill();
+
+    if (!total) return;
+
+    const scale = barAreaW / maxHands;
+    let x = barX;
+
+    const segments = [
+      { n: gut, color: '#2fd27a' },
+      { n: knapp, color: '#ffb547' },
+      { n: fehler, color: '#ff5a5f' },
+    ];
+
+    segments.forEach(({ n, color }, si) => {
+      if (!n) return;
+      const w = n * scale;
+      ctx.fillStyle = color;
+      // Clip to bar area with radius only on edges
+      const isFirst = segments.slice(0, si).every(s => !s.n);
+      const isLast = segments.slice(si + 1).every(s => !s.n);
+      ctx.beginPath();
+      const r = isFirst || isLast ? radius : 0;
+      const rl = isFirst ? radius : 0;
+      const rr = isLast ? radius : 0;
+      roundRectPath(ctx, x + (si > 0 ? 1 : 0), barY, w - (si > 0 ? 1 : 0), BAR_H, rl, rr, rr, rl);
+      ctx.fill();
+      x += w;
+    });
+
+    // Count label
+    ctx.fillStyle = '#8b93a3';
+    ctx.font = '11px Inter, Segoe UI, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${total}`, barX + total * scale + 6, y + ROW_H / 2);
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  roundRectPath(ctx, x, y, w, h, r, r, r, r);
+}
+
+function roundRectPath(ctx, x, y, w, h, rtl, rtr, rbr, rbl) {
+  ctx.beginPath();
+  ctx.moveTo(x + rtl, y);
+  ctx.lineTo(x + w - rtr, y);
+  ctx.arcTo(x + w, y, x + w, y + rtr, rtr);
+  ctx.lineTo(x + w, y + h - rbr);
+  ctx.arcTo(x + w, y + h, x + w - rbr, y + h, rbr);
+  ctx.lineTo(x + rbl, y + h);
+  ctx.arcTo(x, y + h, x, y + h - rbl, rbl);
+  ctx.lineTo(x, y + rtl);
+  ctx.arcTo(x, y, x + rtl, y, rtl);
+  ctx.closePath();
+}
+
+// ---- Render: Kategorien ----
+
+function renderCategories(hands) {
+  const catMap = {};
+  for (const h of hands) {
+    const cat = h.category || 'Unbekannt';
+    if (!catMap[cat]) catMap[cat] = { gut:0, knapp:0, fehler:0, total:0 };
+    catMap[cat].total++;
+    if (h.verdict === 'gut') catMap[cat].gut++;
+    else if (h.verdict === 'knapp') catMap[cat].knapp++;
+    else if (h.verdict === 'fehler') catMap[cat].fehler++;
+  }
+
+  const sorted = Object.entries(catMap).sort((a, b) => b[1].total - a[1].total);
+
+  // Top 3 Fehler-Kategorien
+  const topFehler = [...sorted]
+    .sort((a, b) => b[1].fehler - a[1].fehler)
+    .slice(0, 3)
+    .map(e => e[0]);
+
+  const container = document.getElementById('cat-list');
+  container.innerHTML = sorted.map(([name, c]) => {
+    const isTop = topFehler.includes(name) && c.fehler > 0;
+    const barW = (v) => c.total ? Math.max(1, v / c.total * 100) + '%' : '0%';
+    return `
+      <div class="cat-row ${isTop ? 'top-fehler' : ''}">
+        <div class="cat-header">
+          <span class="cat-name" title="${esc(name)}">${esc(name)}</span>
+          <span class="cat-count">${c.total} Hand${c.total !== 1 ? 'en' : ''}</span>
+          ${isTop ? '<span class="cat-badge top">Top-Fehler</span>' : ''}
+        </div>
+        <div class="cat-mini-bar">
+          <div class="seg gut" style="width:${barW(c.gut)};height:6px"></div>
+          <div class="seg knapp" style="width:${barW(c.knapp)};height:6px"></div>
+          <div class="seg fehler" style="width:${barW(c.fehler)};height:6px"></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:6px;font-size:12px;color:var(--mut)">
+          <span style="color:var(--gut)">✓ ${c.gut}</span>
+          <span style="color:var(--knapp)">~ ${c.knapp}</span>
+          <span style="color:var(--fehler)">✗ ${c.fehler}</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  if (!sorted.length) {
+    container.innerHTML = '<div style="color:var(--mut);padding:16px">Keine Kategorie-Daten vorhanden.</div>';
+  }
+}
+
+// ---- Render: Letzte Fehler ----
+
+function renderFehler(hands) {
+  const fehler = hands
+    .filter(h => h.verdict === 'fehler')
+    .sort((a, b) => {
+      const da = a.analyzedAt || '';
+      const db = b.analyzedAt || '';
+      return db.localeCompare(da);
+    })
+    .slice(0, 10);
+
+  const container = document.getElementById('fehler-list');
+  if (!fehler.length) {
+    container.innerHTML = '<div style="color:var(--mut);padding:16px">Keine Fehler-Hände vorhanden. Gut gemacht! 🎉</div>';
+    return;
+  }
+
+  container.innerHTML = fehler.map(h => `
+    <div class="fehler-row">
+      <div class="fehler-title">${esc(h.title || h.file || '—')}</div>
+      <div class="fehler-date">${fmtDate(h.analyzedAt)}</div>
+      <div class="fehler-cat">${esc(h.category || '—')} · ${esc(h.month || '')}</div>
+      ${h.summary ? `<div class="fehler-summary">${esc(h.summary)}</div>` : ''}
+    </div>`).join('');
+}
+
+// ---- Render: Fortschritt ----
+
+function renderProgress(months) {
+  const container = document.getElementById('progress-grid');
+
+  if (months.length < 1) {
+    container.innerHTML = '<div style="color:var(--mut)">Nicht genug Daten.</div>';
+    return;
+  }
+
+  const monthStats = months.map(({ month, data }) => {
+    const hands = Object.values(data.hands || {});
+    const total = hands.length;
+    const fehler = hands.filter(h => h.verdict === 'fehler').length;
+    return { month, total, fehler, rate: total ? fehler / total : null };
+  }).filter(m => m.total > 0);
+
+  if (!monthStats.length) {
+    container.innerHTML = '<div style="color:var(--mut)">Keine Daten.</div>';
+    return;
+  }
+
+  const avg = monthStats.reduce((s, m) => s + (m.rate || 0), 0) / monthStats.length;
+  const current = monthStats[monthStats.length - 1];
+  const prev = monthStats.length > 1 ? monthStats[monthStats.length - 2] : null;
+
+  function arrowCls(rate, ref) {
+    if (ref === null || rate === null) return 'flat';
+    if (rate < ref - 0.01) return 'up';
+    if (rate > ref + 0.01) return 'down';
+    return 'flat';
+  }
+  function arrowChar(cls) {
+    return cls === 'up' ? '↑' : cls === 'down' ? '↓' : '→';
+  }
+
+  const cards = [
+    {
+      label: `Fehlerquote ${fmtMonth(current.month)}`,
+      value: current.rate !== null ? Math.round(current.rate * 100) + '%' : '—',
+      compare: current.total + ' Hände',
+      arrowCls: arrowCls(current.rate, avg),
+      arrowTitle: `Ø ${Math.round(avg * 100)} %`,
+    },
+    ...(prev ? [{
+      label: `Vormonat ${fmtMonth(prev.month)}`,
+      value: prev.rate !== null ? Math.round(prev.rate * 100) + '%' : '—',
+      compare: prev.total + ' Hände',
+      arrowCls: arrowCls(prev.rate, avg),
+      arrowTitle: `Ø ${Math.round(avg * 100)} %`,
+    }] : []),
+    {
+      label: 'Durchschnitt gesamt',
+      value: Math.round(avg * 100) + '%',
+      compare: `${monthStats.length} Monate`,
+      arrowCls: 'flat',
+      arrowTitle: '',
+    },
+  ];
+
+  if (monthStats.length >= 2 && prev && current.rate !== null && prev.rate !== null) {
+    const trend = arrowCls(current.rate, prev.rate);
+    const diff = Math.abs(Math.round((current.rate - prev.rate) * 100));
+    cards.unshift({
+      label: 'Trend ggü. Vormonat',
+      value: (trend === 'up' ? '−' : trend === 'down' ? '+' : '±') + diff + '%',
+      compare: trend === 'up' ? 'Weniger Fehler 👍' : trend === 'down' ? 'Mehr Fehler' : 'Gleich',
+      arrowCls: trend,
+      arrowTitle: '',
+    });
+  }
+
+  container.innerHTML = cards.map(c => `
+    <div class="prog-card">
+      <div class="prog-label">${c.label}</div>
+      <div>
+        <span class="prog-value">${c.value}</span>
+        <span class="prog-arrow ${c.arrowCls}" title="${c.arrowTitle}">${arrowChar(c.arrowCls)}</span>
+      </div>
+      <div class="prog-compare">${c.compare}</div>
+    </div>`).join('');
+}
+
+// ---- Hilfsfunktionen ----
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---- Haupt-Logik ----
+
+async function loadAndRender(dirHandle) {
+  const dashboard = document.getElementById('dashboard');
+  const placeholder = document.getElementById('placeholder');
+  const hint = document.getElementById('folder-hint');
+  const nameEl = document.getElementById('folder-name');
+
+  hint.textContent = 'Lade…';
+  nameEl.textContent = '';
+
+  try {
+    const months = await loadData(dirHandle);
+    const hands = handList(months);
+
+    nameEl.textContent = `📂 ${dirHandle.name} · ${months.length} Monat${months.length !== 1 ? 'e' : ''} · ${hands.length} Hände`;
+    hint.textContent = '';
+
+    if (!months.length) {
+      hint.textContent = 'Keine Monatsordner mit analyse.json gefunden.';
+      placeholder.classList.remove('hidden');
+      dashboard.classList.add('hidden');
+      return;
+    }
+
+    placeholder.classList.add('hidden');
+    dashboard.classList.remove('hidden');
+
+    renderOverview(hands);
+    renderCategories(hands);
+    renderFehler(hands);
+    renderProgress(months);
+
+    // Chart nach DOM-Layout rendern (Breite bekannt)
+    requestAnimationFrame(() => renderChart(months));
+
+  } catch (err) {
+    hint.textContent = 'Fehler beim Laden: ' + err.message;
+    console.error(err);
+  }
+}
+
+document.getElementById('btn-pick').addEventListener('click', async () => {
+  if (!('showDirectoryPicker' in window)) {
+    alert('Dein Browser unterstützt die File System Access API nicht. Bitte Chrome oder Edge verwenden.');
+    return;
+  }
+  try {
+    const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+    await loadAndRender(dirHandle);
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      document.getElementById('folder-hint').textContent = 'Fehler: ' + err.message;
+    }
+  }
+});
+
+// Chart bei Fenster-Resize neu zeichnen (Breite kann sich ändern)
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    // Nur neu zeichnen wenn Dashboard sichtbar
+    if (!document.getElementById('dashboard').classList.contains('hidden')) {
+      // Daten liegen nicht mehr vor → einfach Canvas leeren mit Hinweis
+      // Für vollständiges Re-Render: Daten müssten gespeichert werden
+    }
+  }, 200);
+});
+</script>
+</body>
+</html>
