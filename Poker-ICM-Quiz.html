@@ -501,8 +501,9 @@
 <body>
 
 <header>
-  <a href="index.html" title="Zurueck">&#8592;</a>
-  <h1>&#9678; ICM-<span>QUIZ</span></h1>
+  <a href="index.html" title="Zurück">&#8592;</a>
+  <img src="logo.png" alt="" style="width:32px;height:32px;border-radius:50%">
+  <h1>ICM-<span>QUIZ</span></h1>
   <div class="header-progress" id="headerProgress">
     <span class="header-question" id="headerQuestion">Frage <b>1</b>/10</span>
     <div class="progress-dots" id="headerDots"></div>
@@ -564,7 +565,7 @@
         <div class="result-explanation" id="resultExplanation"></div>
         <div class="merksatz" id="merksatz"></div>
         <button class="btn-next" id="btnNext" onclick="nextHand()">
-          Naechste Hand &#8594; <span class="key-hint" style="color:rgba(0,0,0,.5)">[Enter]</span>
+          Nächste Hand &#8594; <span class="key-hint" style="color:rgba(0,0,0,.5)">[Enter]</span>
         </button>
       </div>
     </div>
@@ -596,15 +597,15 @@
 <div id="roundEnd">
   <h2>Runde beendet!</h2>
   <div class="final-score" id="finalScore">0</div>
-  <div class="final-pct" id="finalPct">von 10 Haenden richtig</div>
+  <div class="final-pct" id="finalPct">von 10 Händen richtig</div>
   <div class="grade" id="finalGrade">C</div>
   <div class="final-stats" id="finalStats"></div>
   <div class="round-summary" id="roundSummary"></div>
   <p id="finalMsg" style="color:var(--mut);font-size:14px;line-height:1.6;"></p>
   <button class="btn-next" onclick="startNextRound()" style="align-self:center;padding:16px 48px;font-size:16px;">
-    Naechste Runde &#8594; <span class="key-hint" style="color:rgba(0,0,0,.5)">[Enter]</span>
+    Nächste Runde &#8594; <span class="key-hint" style="color:rgba(0,0,0,.5)">[Enter]</span>
   </button>
-  <a href="index.html" style="color:var(--mut);font-size:14px;">&#8592; Zurueck zur Uebersicht</a>
+  <a href="index.html" style="color:var(--mut);font-size:14px;">&#8592; Zurück zur Übersicht</a>
 </div>
 
 <script>
@@ -1232,17 +1233,17 @@ function buildSituationText(scenario, decision) {
   } else if (type === 'final-table') {
     typeText = `Ihr seid am Final Table (${numPlayers} Spieler). Die Payout-Unterschiede sind gross.`;
   } else if (type === 'pay-jump') {
-    typeText = `Ihr naehert euch einem bedeutenden Pay Jump. ICM-Druck ist erhoeht.`;
+    typeText = `Ihr nähert euch einem bedeutenden Pay Jump. ICM-Druck ist erhöht.`;
   } else if (type === 'chip-lead') {
     typeText = `Du bist Chip Leader mit ${heroStack} BB. Dein ICM-Wert ist hoch.`;
   } else if (type === 'short-stack') {
     typeText = `Du bist kurzer Stack mit nur ${heroStack} BB. Push/Fold-Modus.`;
   } else if (type === 'medium-stack') {
-    typeText = `Du hast ${heroStack} BB. Genug fuer einen Open-Raise, aber ein All-In ist auch denkbar.`;
+    typeText = `Du hast ${heroStack} BB. Genug für einen Open-Raise, aber ein All-In ist auch denkbar.`;
   }
 
   const callerPos = positions[decision.callerSeat];
-  return `${typeText} Alle Spieler vor dir haben gefoldet. Blinds: 100/200+Ante. ${callerPos} (${decision.callerStack} BB) ist der groesste Stack hinter dir.`;
+  return `${typeText} Alle Spieler vor dir haben gefoldet. Blinds: 100/200+Ante. ${callerPos} (${decision.callerStack} BB) ist der größte Stack hinter dir.`;
 }
 
 function renderTable(scenario) {
@@ -1446,7 +1447,7 @@ function answer(action) {
   document.getElementById('resultIcon').textContent = correct ? '\u2713' : '\u2717';
   document.getElementById('resultVerdict').textContent = correct
     ? (d.isClose ? 'Richtig \u2013 war aber knapp!' : 'Richtig!')
-    : (d.isClose ? 'Falsch \u2013 war aber sehr knapp!' : `Falsch! Richtig waere: ${getActionLabel(d.correctAction)}`);
+    : (d.isClose ? 'Falsch \u2013 war aber sehr knapp!' : `Falsch! Richtig wäre: ${getActionLabel(d.correctAction)}`);
 
   // ICM numbers
   const evs = [
@@ -1472,7 +1473,7 @@ function answer(action) {
   if (roundTotal >= QUESTIONS_PER_ROUND) {
     btnNext.innerHTML = 'Auswertung &#8594; <span class="key-hint" style="color:rgba(0,0,0,.5)">[Enter]</span>';
   } else {
-    btnNext.innerHTML = 'Naechste Hand &#8594; <span class="key-hint" style="color:rgba(0,0,0,.5)">[Enter]</span>';
+    btnNext.innerHTML = 'Nächste Hand &#8594; <span class="key-hint" style="color:rgba(0,0,0,.5)">[Enter]</span>';
   }
 
   rb.scrollIntoView({behavior:'smooth', block:'nearest'});
@@ -1487,34 +1488,34 @@ function buildExplanation(sc, d, userAction) {
   if (type === 'bubble') {
     lines.push(`Auf der Bubble kostet ein Ausscheiden den kompletten ITM-Bonus. ICM-Druck ist maximal.`);
   } else if (type === 'chip-lead') {
-    lines.push(`Als Chip Leader hast du hohen ICM-Wert. Ein verlorenes All-in wuerde dich deutlich zurueckwerfen.`);
+    lines.push(`Als Chip Leader hast du hohen ICM-Wert. Ein verlorenes All-in würde dich deutlich zurückwerfen.`);
   } else if (type === 'final-table') {
-    lines.push(`Am Final Table sind die Preisspruenge gross \u2013 jeder Platz zaehlt mehr als reine Chip-Equity.`);
+    lines.push(`Am Final Table sind die Preissprünge groß \u2013 jeder Platz zählt mehr als reine Chip-Equity.`);
   } else if (type === 'short-stack') {
     lines.push(`Mit ${heroStack} BB bist du im Push/Fold-Bereich. Fold-Equity ist noch vorhanden, aber schwindet.`);
   } else if (type === 'medium-stack') {
-    lines.push(`Mit ${heroStack} BB hast du genug Chips fuer einen Open-Raise. All-In ist riskanter, aber manchmal noetig.`);
+    lines.push(`Mit ${heroStack} BB hast du genug Chips für einen Open-Raise. All-In ist riskanter, aber manchmal nötig.`);
   } else {
-    lines.push(`Beim Pay Jump erhoeht sich dein ICM-Wert bei jedem Ausscheiden eines anderen Spielers.`);
+    lines.push(`Beim Pay Jump erhöht sich dein ICM-Wert bei jedem Ausscheiden eines anderen Spielers.`);
   }
 
   const bestAction = d.correctAction;
   if (bestAction === 'allin') {
-    lines.push(`<strong>All-In ist korrekt.</strong> ICM EV All-In (${formatMoney(d.icmEvAllin)}) ist am hoechsten. Fold-Equity ~${Math.round(d.foldEq*100)}%, Equity wenn gecallt ~${Math.round(d.heroEqVsCaller*100)}% vs. ${callerPos}s Range.`);
+    lines.push(`<strong>All-In ist korrekt.</strong> ICM EV All-In (${formatMoney(d.icmEvAllin)}) ist am höchsten. Fold-Equity ~${Math.round(d.foldEq*100)}%, Equity wenn gecallt ~${Math.round(d.heroEqVsCaller*100)}% vs. ${callerPos}s Range.`);
     if (heroStack <= 12) {
       lines.push(`Mit ${heroStack} BB ist ein Open-Raise nicht sinnvoll \u2013 du hast keine Fold-Equity nach dem Raise.`);
     }
   } else if (bestAction === 'raise') {
-    lines.push(`<strong>Raise ist korrekt.</strong> ICM EV Raise (${formatMoney(d.icmEvRaise)}) ist am hoechsten. Ein Open-Raise riskiert weniger Chips als ein All-In und erzielt aehnliche Fold-Equity.`);
+    lines.push(`<strong>Raise ist korrekt.</strong> ICM EV Raise (${formatMoney(d.icmEvRaise)}) ist am höchsten. Ein Open-Raise riskiert weniger Chips als ein All-In und erzielt ähnliche Fold-Equity.`);
     if (heroStack >= 20) {
-      lines.push(`Mit ${heroStack} BB All-In zu gehen waere zu aggressiv \u2013 du gibst unnoetig ICM-Wert auf.`);
+      lines.push(`Mit ${heroStack} BB All-In zu gehen wäre zu aggressiv \u2013 du gibst unnötig ICM-Wert auf.`);
     }
   } else {
-    lines.push(`<strong>Fold ist korrekt.</strong> ICM EV Fold (${formatMoney(d.icmEvFold)}) ist am hoechsten. ${hand.name} hat zu wenig Equity (~${Math.round(d.heroEqVsCaller*100)}%) wenn gecallt, und das ICM-Risiko ueberwiegt.`);
+    lines.push(`<strong>Fold ist korrekt.</strong> ICM EV Fold (${formatMoney(d.icmEvFold)}) ist am höchsten. ${hand.name} hat zu wenig Equity (~${Math.round(d.heroEqVsCaller*100)}%) wenn gecallt, und das ICM-Risiko überwiegt.`);
   }
 
   if (d.isClose) {
-    lines.push(`Differenz von nur $${d.margin.toFixed(0)} \u2013 das war ein Grenzfall. Solver wuerden hier moeglicherweise mixen.`);
+    lines.push(`Differenz von nur $${d.margin.toFixed(0)} \u2013 das war ein Grenzfall. Solver würden hier möglicherweise mixen.`);
   }
 
   return lines.map(l => `<p style="margin-bottom:6px;">${l}</p>`).join('');
@@ -1524,24 +1525,24 @@ function buildMerksatz(sc, d) {
   const heroStack = sc.stacks[sc.heroSeat];
 
   if (sc.type === 'bubble' && d.correctAction === 'fold')
-    return 'Auf der Bubble gilt: Ueberleben schlaegt Chips sammeln. ICM-Druck zwingt dich zur engeren Range.';
+    return 'Auf der Bubble gilt: Überleben schlaegt Chips sammeln. ICM-Druck zwingt dich zur engeren Range.';
   if (sc.type === 'bubble' && d.correctAction === 'allin')
-    return 'Auch auf der Bubble gibt es Haende, die All-In erfordern \u2013 besonders wenn Fold-Equity hoch ist.';
+    return 'Auch auf der Bubble gibt es Hände, die All-In erfordern \u2013 besonders wenn Fold-Equity hoch ist.';
   if (sc.type === 'chip-lead' && d.correctAction === 'fold')
-    return 'Als Chip Leader musst du deinen ICM-Vorteil schuetzen. Meide unnoetige All-in-Risiken.';
+    return 'Als Chip Leader musst du deinen ICM-Vorteil schützen. Meide unnötige All-in-Risiken.';
   if (sc.type === 'chip-lead' && d.correctAction === 'raise')
     return 'Als Chip Leader kannst du mit Raises Druck machen, ohne deinen Stack komplett zu riskieren.';
   if (sc.type === 'short-stack' && heroStack < 8)
     return 'Unter 8 BB: Push-or-Fold ist Pflicht. Warte auf einen guten Spot, aber nicht zu lange!';
   if (sc.type === 'medium-stack' && d.correctAction === 'raise')
-    return 'Mit 15-25 BB ist ein Open-Raise oft besser als All-In \u2013 du behaeltst Fold-Equity fuer spaeter.';
+    return 'Mit 15-25 BB ist ein Open-Raise oft besser als All-In \u2013 du behältst Fold-Equity für später.';
   if (sc.type === 'pay-jump')
-    return 'Pay Jumps erhoehen den Wert des Ueberlebens. Kalkuliere immer den Gewinn durch Ausscheiden anderer.';
+    return 'Pay Jumps erhöhen den Wert des Überlebens. Kalkuliere immer den Gewinn durch Ausscheiden anderer.';
   if (d.correctAction === 'raise' && heroStack >= 15)
-    return 'Mit genug Chips ist ein Raise effizienter als All-In \u2013 weniger Risiko bei aehnlicher Fold-Equity.';
+    return 'Mit genug Chips ist ein Raise effizienter als All-In \u2013 weniger Risiko bei ähnlicher Fold-Equity.';
   if (sc.hand.strength === 'premium')
-    return 'Premium-Haende spielst du in der Regel immer aggressiv \u2013 der Wert ueberwiegt das ICM-Risiko.';
-  return 'ICM-EV \u2260 Chip-EV. Am Turniertisch zaehlt nicht nur der Chip-Gewinn, sondern der Preisgeld-Wert.';
+    return 'Premium-Hände spielst du in der Regel immer aggressiv \u2013 der Wert überwiegt das ICM-Risiko.';
+  return 'ICM-EV \u2260 Chip-EV. Am Turniertisch zählt nicht nur der Chip-Gewinn, sondern der Preisgeld-Wert.';
 }
 
 // =====================================================================
@@ -1566,15 +1567,15 @@ function showRoundEnd() {
 
   const pct = Math.round((roundCorrect / QUESTIONS_PER_ROUND) * 100);
   document.getElementById('finalScore').textContent = roundCorrect;
-  document.getElementById('finalPct').textContent = `von ${QUESTIONS_PER_ROUND} Haenden richtig (${pct}%)`;
+  document.getElementById('finalPct').textContent = `von ${QUESTIONS_PER_ROUND} Händen richtig (${pct}%)`;
 
   let grade, msg;
   if (pct >= 90) {
     grade = 'A'; msg = 'Ausgezeichnet! Du verstehst ICM auf hohem Niveau.';
   } else if (pct >= 70) {
-    grade = 'B'; msg = 'Gut gemacht! Solides ICM-Verstaendnis. Uebe weiter die Grenzfaelle.';
+    grade = 'B'; msg = 'Gut gemacht! Solides ICM-Verständnis. Übe weiter die Grenzfälle.';
   } else if (pct >= 50) {
-    grade = 'C'; msg = 'Ausbaufaehig. Achte besonders auf den Unterschied zwischen Chip-EV und ICM-EV.';
+    grade = 'C'; msg = 'Ausbaufähig. Achte besonders auf den Unterschied zwischen Chip-EV und ICM-EV.';
   } else {
     grade = 'D'; msg = 'Hier ist noch Potential. Fokus auf Bubble- und Pay-Jump-Situationen.';
   }

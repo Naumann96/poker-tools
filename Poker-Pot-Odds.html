@@ -307,8 +307,9 @@ header h1 span{color:var(--acc)}
 <body>
 <div class="wrap">
   <header>
-    <a href="index.html" title="Zur Uebersicht">&larr;</a>
-    <h1>% POT-ODDS-<span>RECHNER</span></h1>
+    <a href="index.html" title="Zur Übersicht">&larr;</a>
+    <img src="logo.png" alt="" style="width:32px;height:32px;border-radius:50%">
+    <h1>POT-ODDS-<span>RECHNER</span></h1>
   </header>
 
   <div class="cols">
@@ -335,7 +336,7 @@ header h1 span{color:var(--acc)}
           </div>
           <div class="res-card">
             <div class="rv" id="eqNeeded">33.3%</div>
-            <div class="rl">Equity noetig</div>
+            <div class="rl">Equity nötig</div>
           </div>
           <div class="res-card">
             <div class="rv" id="oddsRatio">3:1</div>
@@ -388,11 +389,11 @@ header h1 span{color:var(--acc)}
         <div class="results" style="grid-template-columns:1fr 1fr">
           <div class="res-card">
             <div class="rv" id="impliedNeeded" style="font-size:24px">0 BB</div>
-            <div class="rl">Zusaetzlich noetig</div>
+            <div class="rl">Zusätzlich nötig</div>
           </div>
           <div class="res-card">
             <div class="rv" id="impliedTotal" style="font-size:24px">15.0 BB</div>
-            <div class="rl">Effektiver Pot noetig</div>
+            <div class="rl">Effektiver Pot nötig</div>
           </div>
         </div>
       </div>
@@ -586,15 +587,15 @@ function calc(){
   }else if(fr>=eqNeeded+5){
     v.className='verdict profitable show';
     v.innerHTML='<span class="vd-icon">\u2713</span>Call profitabel'+
-      '<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) ist deutlich hoeher als die benoetigten Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
+      '<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) ist deutlich höher als die benötigten Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
   }else if(fr>=eqNeeded-2){
     v.className='verdict marginal show';
     v.innerHTML='<span class="vd-icon">\u2248</span>Knapp \u2013 Implied Odds beachten'+
-      '<div class="vd-sub">Equity '+fr.toFixed(1)+'% vs. benoetigte '+eqNeeded.toFixed(1)+'% \u2013 Implied Odds und Position entscheidend</div>';
+      '<div class="vd-sub">Equity '+fr.toFixed(1)+'% vs. benötigte '+eqNeeded.toFixed(1)+'% \u2013 Implied Odds und Position entscheidend</div>';
   }else{
     v.className='verdict unprofitable show';
     v.innerHTML='<span class="vd-icon">\u2717</span>Fold empfohlen'+
-      '<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) reicht nicht fuer die benoetigten Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
+      '<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) reicht nicht für die benötigten Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
   }
 
   // Implied odds: how much more do you need to win after the call to break even?

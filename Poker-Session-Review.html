@@ -334,7 +334,8 @@
 
 <header>
   <a href="index.html" class="back-link" title="Zur Startseite">&larr;</a>
-  <h1>&Xi; <span>SESSION</span>-REVIEW</h1>
+  <img src="logo.png" alt="" style="width:32px;height:32px;border-radius:50%">
+  <h1><span>SESSION</span>-REVIEW</h1>
 </header>
 
 <div class="main-wrap">
@@ -913,7 +914,7 @@ async function tryAutoLoad() {
       await loadAndRender(saved);
       return true;
     }
-    // Permission nicht mehr aktiv – beim naechsten Klick neu anfragen
+    // Permission nicht mehr aktiv – beim nächsten Klick neu anfragen
     return false;
   } catch (e) { return false; }
 }

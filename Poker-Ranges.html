@@ -56,40 +56,34 @@ header h1 span{color:var(--acc)}
 .scenario-tabs button.on{background:var(--acc-dim);color:var(--acc);border-color:rgba(0,225,168,.5);box-shadow:0 0 12px rgba(0,225,168,.1)}
 .scenario-tabs button.disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
 
-/* ===== Poker Table ===== */
-.table-section{margin-bottom:24px;display:flex;justify-content:center}
-.poker-table-wrap{position:relative;width:560px;height:300px}
-.poker-table{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:380px;height:190px;background:linear-gradient(135deg,#1a3a2a 0%,#0f2a1c 50%,#1a3a2a 100%);border-radius:50%;border:4px solid #2a5a3a;box-shadow:0 0 60px rgba(0,80,40,.25),inset 0 0 40px rgba(0,0,0,.3)}
-.table-felt{position:absolute;inset:8px;border-radius:50%;border:2px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center}
-.table-label{color:rgba(255,255,255,.12);font-size:13px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;user-select:none}
-.pos-btn{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:var(--transition);z-index:2}
-.pos-btn:hover .pos-chip{transform:scale(1.12);border-color:rgba(0,225,168,.5)}
-.pos-chip{width:48px;height:48px;border-radius:50%;background:var(--pan);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;letter-spacing:.05em;transition:var(--transition);box-shadow:0 2px 12px rgba(0,0,0,.4)}
-.pos-chip-label{font-size:9px;font-weight:700;color:var(--mut);letter-spacing:.08em;white-space:nowrap;transition:var(--transition)}
-.pos-btn.active .pos-chip{background:var(--acc);color:#06231b;border-color:var(--acc);box-shadow:0 0 20px rgba(0,225,168,.3)}
-.pos-btn.active .pos-chip-label{color:var(--acc)}
-.pos-btn.dimmed .pos-chip{opacity:.35}
-.pos-btn.dimmed .pos-chip-label{opacity:.35}
-.pos-btn.villain .pos-chip{background:rgba(231,76,60,.15);border-color:rgba(231,76,60,.4);color:var(--c-r-t)}
-.pos-btn.villain .pos-chip-label{color:var(--c-r-t)}
-
-/* Villain-Auswahl (bei Defense/3-Bet) */
-.villain-info{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mut);background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:4px 14px;white-space:nowrap;z-index:3}
+/* ===== Mini Poker Table ===== */
+.mini-table-wrap{position:relative;width:200px;height:120px;margin:0 auto 8px}
+.mini-table{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:120px;height:60px;background:linear-gradient(135deg,#1a3a2a 0%,#0f2a1c 50%,#1a3a2a 100%);border-radius:50%;border:2px solid #2a5a3a;box-shadow:0 0 20px rgba(0,80,40,.2),inset 0 0 15px rgba(0,0,0,.3)}
+.mini-table-felt{position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(255,255,255,.06)}
+.mpos-btn{position:absolute;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);z-index:2}
+.mpos-btn:hover .mpos-chip{transform:scale(1.15);border-color:rgba(0,225,168,.5)}
+.mpos-chip{width:28px;height:28px;border-radius:50%;background:var(--pan);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;letter-spacing:.03em;transition:var(--transition);box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.mpos-btn.active .mpos-chip{background:var(--acc);color:#06231b;border-color:var(--acc);box-shadow:0 0 10px rgba(0,225,168,.3)}
+.mpos-btn.dimmed .mpos-chip{opacity:.3}
+.mpos-btn.villain .mpos-chip{background:rgba(231,76,60,.15);border-color:rgba(231,76,60,.4);color:var(--c-r-t)}
+.villain-info{text-align:center;font-size:10px;color:var(--mut);margin-top:2px}
 .villain-info b{color:var(--c-r-t)}
+.mpos-blind{position:absolute;font-size:6px;font-weight:700;color:var(--mut);white-space:nowrap;letter-spacing:.02em;pointer-events:none}
+.mini-ante{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:6px;font-weight:700;color:var(--acc);opacity:.7;z-index:1;pointer-events:none;letter-spacing:.02em}
 
 /* ===== Spot Description ===== */
-.spot-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;font-size:13px;color:var(--mut);background:var(--pan);border:1px solid var(--line);border-radius:var(--radius);padding:10px 20px;text-align:center;min-height:44px;line-height:1.6}
-.spot-bar b{color:var(--txt)}
-.spot-bar .spot-action{color:var(--acc);font-weight:700}
+.spot-desc{font-size:12px;color:var(--mut);line-height:1.7;padding:10px 0}
+.spot-desc b{color:var(--txt)}
+.spot-desc .spot-action{color:var(--acc);font-weight:700}
 
 /* ===== Main Layout ===== */
 .main{display:flex;gap:28px;align-items:flex-start}
 
 /* ===== Grid ===== */
-.grid-wrap{flex:0 0 auto;position:relative}
+.grid-wrap{flex:1;min-width:0;position:relative}
 .grid{display:grid;grid-template-columns:28px repeat(13,1fr);grid-template-rows:28px repeat(13,1fr);gap:2px;user-select:none}
 .ghdr{display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;color:var(--mut)}
-.cell{position:relative;width:50px;height:50px;border-radius:var(--radius-xs);cursor:pointer;overflow:hidden;transition:transform .15s,filter .15s,box-shadow .15s}
+.cell{position:relative;aspect-ratio:1;border-radius:var(--radius-xs);cursor:pointer;overflow:hidden;transition:transform .15s,filter .15s,box-shadow .15s}
 .cell:hover{transform:scale(1.08);z-index:2;filter:brightness(1.15);box-shadow:0 0 12px rgba(0,0,0,.5)}
 .cell.sel{outline:2px solid #fff;outline-offset:-1px;z-index:3;transform:scale(1.1);box-shadow:0 0 16px rgba(255,255,255,.15)}
 .cell .hl{position:absolute;top:3px;left:4px;z-index:2;font-size:10px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none;color:#fff;letter-spacing:.02em}
@@ -110,7 +104,7 @@ header h1 span{color:var(--acc)}
 .l-c::before{background:var(--c-c)} .l-f::before{background:var(--c-f)}
 
 /* ===== Sidebar ===== */
-.sidebar{flex:1;min-width:280px;max-width:420px;display:flex;flex-direction:column;gap:14px}
+.sidebar{flex:0 0 300px;max-width:340px;display:flex;flex-direction:column;gap:14px}
 .sb{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:var(--radius);padding:16px 18px;transition:var(--transition)}
 .sb:hover{border-color:rgba(255,255,255,.08)}
 .sb h3{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:12px;font-weight:700}
@@ -120,12 +114,12 @@ header h1 span{color:var(--acc)}
 /* ===== Action Summary ===== */
 .abar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:14px;background:var(--pan2)}
 .abar div{height:100%;transition:width .4s cubic-bezier(.4,0,.2,1)}
-.atiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.atile{border-radius:var(--radius);padding:14px;text-align:center;border:1px solid transparent;transition:var(--transition)}
+.atiles{display:flex;gap:6px}
+.atile{flex:1;border-radius:var(--radius);padding:10px 6px;text-align:center;border:1px solid transparent;transition:var(--transition);min-width:0}
 .atile:hover{border-color:rgba(255,255,255,.06);transform:translateY(-1px)}
-.atile .at-pct{font-size:26px;font-weight:800;letter-spacing:-.02em}
-.atile .at-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.12em;margin-top:3px;font-weight:600;opacity:.8}
-.atile .at-cnt{font-size:11px;margin-top:5px;opacity:.6}
+.atile .at-pct{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.atile .at-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;font-weight:600;opacity:.8}
+.atile .at-cnt{font-size:10px;margin-top:3px;opacity:.6}
 
 /* ===== Hand Detail ===== */
 .hand-detail-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -145,49 +139,44 @@ header h1 span{color:var(--acc)}
 /* ===== Range Text ===== */
 .rng{font-size:12px;line-height:1.7;color:var(--txt);word-break:break-word;background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;margin-top:6px;border:1px solid var(--line)}
 .rl{font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
-.src-tag{display:inline-block;margin-top:8px;font-size:10px;color:var(--mut);background:var(--pan2);padding:4px 10px;border-radius:10px;border:1px solid var(--line)}
-
-/* ===== Keyboard Hint ===== */
-.kb-hint{display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:11px;color:var(--mut);opacity:.6}
-.kb-hint kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:4px;background:var(--pan2);border:1px solid var(--line);font-size:10px;font-family:inherit;color:var(--txt);margin:0 2px}
 
 /* ===== Responsive ===== */
 @media(max-width:1100px){
   .main{flex-direction:column}
-  .sidebar{max-width:100%}
+  .sidebar{max-width:100%;flex:none;width:100%}
+  .atiles{display:flex;gap:8px}
 }
 @media(max-width:720px){
   .wrap{padding:12px 12px 32px}
   header{flex-wrap:wrap;gap:10px}
   .fmt-hint{margin-left:0;order:3;width:100%}
-  .cell{width:min(7vw,38px);height:min(7vw,38px)}
   .cell .hl{font-size:max(7px,1.4vw);top:1px;left:2px}
   .grid{gap:1px;grid-template-columns:20px repeat(13,1fr);grid-template-rows:20px repeat(13,1fr)}
   .ghdr{font-size:max(8px,1.5vw)}
   .bb-pills button{min-width:34px;padding:5px 7px;font-size:11px}
-  .atile .at-pct{font-size:20px}
-  .kb-hint{display:none}
-  .poker-table-wrap{width:100%;height:260px}
-  .poker-table{width:280px;height:150px}
-  .pos-chip{width:38px;height:38px;font-size:9px}
-  .pos-chip-label{font-size:8px}
+  .atile .at-pct{font-size:16px}
+  .mini-table-wrap{width:180px;height:110px}
+  .mini-table{width:100px;height:52px}
+  .mpos-chip{width:24px;height:24px;font-size:6px}
   .scenario-tabs button{padding:6px 12px;font-size:11px}
 }
 @media(max-width:480px){
-  .cell{width:min(6.2vw,30px);height:min(6.2vw,30px)}
   .cell .hl{font-size:max(6px,1.2vw)}
   .grid{grid-template-columns:16px repeat(13,1fr);grid-template-rows:16px repeat(13,1fr)}
   .ghdr{font-size:max(7px,1.3vw)}
-  .poker-table-wrap{height:230px}
-  .poker-table{width:240px;height:130px}
-  .pos-chip{width:34px;height:34px;font-size:8px}
+  .mini-table-wrap{width:160px;height:100px}
+  .mini-table{width:90px;height:46px}
+  .mpos-chip{width:22px;height:22px;font-size:6px}
+  .atile .at-pct{font-size:14px}
+  .atile .at-lbl{font-size:8px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a href="index.html" class="back-btn" title="Zur Uebersicht">&larr;</a>
+    <a href="index.html" class="back-btn" title="Zur Übersicht">&larr;</a>
+    <img src="logo.png" alt="" style="width:32px;height:32px;border-radius:50%">
     <h1>PREFLOP-<span>CHARTS</span></h1>
     <div class="fmt-hint"><b>MTT</b> &middot; 8-max &middot; Ante 1 BB</div>
   </header>
@@ -202,26 +191,10 @@ header h1 span{color:var(--acc)}
     <div class="scenario-tabs" id="scenarioTabs"></div>
   </div>
 
-  <div class="table-section">
-    <div class="poker-table-wrap" id="tableWrap">
-      <div class="poker-table">
-        <div class="table-felt">
-          <div class="table-label" id="tableLabel">MTT 8-Max</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="spot-bar" id="spotBar"></div>
-
   <div class="main">
     <div class="grid-wrap">
       <div class="grid" id="grid"></div>
       <div class="legend" id="legend"></div>
-      <div class="kb-hint">
-        <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> BB wechseln</span>
-        <span><kbd>Backspace</kbd> Szenario zurueck</span>
-      </div>
     </div>
     <div class="sidebar" id="sidebar"></div>
   </div>
@@ -251,21 +224,21 @@ const AM={
   fold:{label:'Fold',cv:'--c-f',tv:'--c-f-t',cls:'l-f',tileBg:'rgba(42,48,69,.5)',tileB:'rgba(42,48,69,.7)'}
 };
 
-/* Position layout around oval table (percentages of table-wrap) */
-const POS_LAYOUT = {
-  UTG:  {top:'15%', left:'10%'},
-  UTG1: {top:'60%', left:'5%'},
-  MP:   {top:'85%', left:'20%'},
-  HJ:   {top:'85%', left:'42%'},
-  CO:   {top:'85%', left:'64%'},
-  BTN:  {top:'60%', left:'88%'},
-  SB:   {top:'15%', left:'82%'},
-  BB:   {top:'15%', left:'55%'}
+/* Mini-table positions (pixel offsets in 200x120 container) */
+const MPOS_LAYOUT = {
+  UTG:  {top:12, left:28},
+  UTG1: {top:62, left:8},
+  MP:   {top:95, left:38},
+  HJ:   {top:95, left:80},
+  CO:   {top:95, left:122},
+  BTN:  {top:62, left:168},
+  SB:   {top:12, left:155},
+  BB:   {top:12, left:105}
 };
 
 const SCENARIOS = [
-  {id:'rfi',    label:'RFI (Raise)',        desc:'Raise First In',       minBB:15, positions:['UTG','UTG1','MP','HJ','CO','BTN','SB']},
-  {id:'push',   label:'Push / Fold',        desc:'All-In oder Fold',     minBB:5,  maxBB:15, positions:['UTG','UTG1','MP','HJ','CO','BTN','SB']},
+  {id:'rfi',    label:'RFI (Raise)',        desc:'Raise First In',       minBB:20, positions:['UTG','UTG1','MP','HJ','CO','BTN','SB']},
+  {id:'push',   label:'Push / Fold',        desc:'All-In oder Fold',     minBB:5,  maxBB:25, positions:['UTG','UTG1','MP','HJ','CO','BTN','SB']},
   {id:'bbdef',  label:'vs Open (BB)',       desc:'BB Defense vs Raiser',  minBB:10, positions:['BB'], needsVillain:true, villainPositions:['UTG','UTG1','MP','HJ','CO','BTN','SB']},
   {id:'bb3bet', label:'3-Bet (BB)',         desc:'BB 3-Bet vs Raiser',   minBB:15, positions:['BB'], needsVillain:true, villainPositions:['UTG','MP','HJ','CO','BTN']},
   {id:'sb3bet', label:'3-Bet (SB)',         desc:'SB 3-Bet vs Raiser',   minBB:15, positions:['SB'], needsVillain:true, villainPositions:['UTG','MP','HJ','CO','BTN']}
@@ -341,41 +314,37 @@ function buildFreq(scenario,heroPos,bb,villainPos){
   for(let r=0;r<13;r++)for(let c=0;c<13;c++){const n=cn(r,c);freq[n]={allin:0,raise:0,call:0,fold:100}}
 
   if(scenario==='rfi'){
-    // RFI: Raise bei >= 20 BB, bei 15-18 BB gemischt (Raise + Push), unter 15 nie
     const rfiData = RFI[heroPos];
     if(rfiData){
-      // Finde den naechsten verfuegbaren BB-Wert
       const availBBs = Object.keys(rfiData).map(Number).sort((a,b)=>a-b);
-      let useBB = availBBs[availBBs.length-1]; // default: hoechster
+      let useBB = availBBs[availBBs.length-1];
       for(const b of availBBs){ if(b >= bb){useBB=b;break} }
-      // Fallback: niedrigsten nehmen wenn bb kleiner als alle
       if(bb < availBBs[0]) useBB = availBBs[0];
       const ra=parseRange(rfiData[useBB]||'');
       for(const h of ra) freq[h]={allin:0,raise:100,call:0,fold:0};
     }
   } else if(scenario==='push'){
-    // Push/Fold: Alles ist All-In bei <= 15 BB
     if(bb<=12){
       const s=parseRange(PF[heroPos]?.[bb]||'');
       for(const h of s) freq[h]={allin:100,raise:0,call:0,fold:0};
-    } else if(bb===15){
-      // 15 BB: Premiumhaende raisen, Rest pusht
-      const tot=parseRange(PF[heroPos]?.[15]||'');
+    } else if(bb<=15){
+      // 15 BB: Premiumhände raisen, Rest pusht
+      const tot=parseRange(PF[heroPos]?.[15]||PF[heroPos]?.[12]||'');
       const ra=parseRange(RAISE15[heroPos]||'');
       for(const h of ra) freq[h]={allin:0,raise:100,call:0,fold:0};
       for(const h of setMinus(tot,ra)) freq[h]={allin:100,raise:0,call:0,fold:0};
     } else {
-      // 18 BB: Mischung aus Push und Raise
+      // 18-25 BB: Mischung aus Push und Raise
       const rfiData = RFI[heroPos];
-      const ra=parseRange(rfiData?.[20]||'');
-      const pf=parseRange(PF[heroPos]?.[25]||PF[heroPos]?.[20]||'');
+      const nearBB = bb <= 20 ? 20 : 25;
+      const ra=parseRange(rfiData?.[nearBB]||rfiData?.[20]||'');
+      const pfBB = bb <= 20 ? 20 : 25;
+      const pf=parseRange(PF[heroPos]?.[pfBB]||PF[heroPos]?.[25]||PF[heroPos]?.[20]||'');
       for(const h of ra) freq[h]={allin:0,raise:100,call:0,fold:0};
       for(const h of setMinus(pf,ra)) freq[h]={allin:100,raise:0,call:0,fold:0};
     }
   } else if(scenario==='bbdef'){
-    // BB Defense: Call vs Open
     if(!villainPos) return freq;
-    // Finde naechsten BB-Wert
     const defData = BB_DEF[villainPos];
     if(defData){
       const availBBs = Object.keys(defData).map(Number).sort((a,b)=>a-b);
@@ -386,7 +355,6 @@ function buildFreq(scenario,heroPos,bb,villainPos){
       for(const h of c) freq[h]={allin:0,raise:0,call:100,fold:0};
     }
   } else if(scenario==='bb3bet'){
-    // BB 3-Bet vs Raiser
     if(!villainPos) return freq;
     const data3b = BB_3B[villainPos];
     if(data3b){
@@ -398,7 +366,6 @@ function buildFreq(scenario,heroPos,bb,villainPos){
       for(const h of s) freq[h]={allin:100,raise:0,call:0,fold:0};
     }
   } else if(scenario==='sb3bet'){
-    // SB 3-Bet vs Raiser
     if(!villainPos) return freq;
     const data3b = SB_3B[villainPos];
     if(data3b){
@@ -473,7 +440,6 @@ function getAvailableBBs(){
 function clampBB(){
   const avail=getAvailableBBs();
   if(!avail.includes(curBB)){
-    // Naechsten verfuegbaren BB finden
     curBB = avail.reduce((p,c)=>Math.abs(c-curBB)<Math.abs(p-curBB)?c:p, avail[0]);
   }
 }
@@ -481,39 +447,30 @@ function clampBB(){
 function getSpotDescription(){
   const sc=getScenarioDef();
   if(curScenario==='rfi'){
-    return `<b>${PL[curHero]}</b> eroeffnet mit <span class="spot-action">Raise 2.2x</span> &middot; Alle davor gefoldet &middot; ${curBB} BB`;
+    return `<b>${PL[curHero]}</b> eröffnet mit <span class="spot-action">Raise 2.2x</span> &middot; Alle davor gefoldet &middot; ${curBB} BB`;
   } else if(curScenario==='push'){
     if(curBB <= 12) return `<b>${PL[curHero]}</b> geht <span class="spot-action">All-In (${curBB} BB)</span> &middot; Alle davor gefoldet`;
-    else return `<b>${PL[curHero]}</b> &middot; <span class="spot-action">Push/Raise</span> mit ${curBB} BB &middot; Premiumhaende raisen, Rest pusht`;
+    else return `<b>${PL[curHero]}</b> &middot; <span class="spot-action">Push/Raise</span> mit ${curBB} BB &middot; Premiumhände raisen, Rest pusht`;
   } else if(curScenario==='bbdef'){
-    if(!curVillain) return `<b>BB</b> defended &ndash; waehle Raiser-Position`;
-    const potBB = 2.2 + 1 + 0.5 + 1; // Raise + BB + SB + Ante
+    if(!curVillain) return `<b>BB</b> defended &ndash; wähle Raiser-Position`;
+    const potBB = 2.2 + 1 + 0.5 + 1;
     return `<b>${PL[curVillain]}</b> raist 2.2x &rarr; <b>BB</b> <span class="spot-action">Call</span> &middot; ${curBB} BB &middot; Pot ~${potBB.toFixed(1)} BB`;
   } else if(curScenario==='bb3bet'){
-    if(!curVillain) return `<b>BB</b> 3-Bet &ndash; waehle Raiser-Position`;
+    if(!curVillain) return `<b>BB</b> 3-Bet &ndash; wähle Raiser-Position`;
     return `<b>${PL[curVillain]}</b> raist 2.2x &rarr; <b>BB</b> <span class="spot-action">3-Bet All-In</span> &middot; ${curBB} BB`;
   } else if(curScenario==='sb3bet'){
-    if(!curVillain) return `<b>SB</b> 3-Bet &ndash; waehle Raiser-Position`;
+    if(!curVillain) return `<b>SB</b> 3-Bet &ndash; wähle Raiser-Position`;
     return `<b>${PL[curVillain]}</b> raist 2.2x &rarr; <b>SB</b> <span class="spot-action">3-Bet All-In</span> &middot; ${curBB} BB`;
   }
   return '';
 }
 
-function getSourceLabel(){
-  if(curScenario==='rfi') return 'GTO RFI';
-  if(curScenario==='push') return curBB<=12?'Push/Fold':'Push/Raise Mix';
-  if(curScenario==='bbdef') return 'BB Defense (Call)';
-  if(curScenario==='bb3bet') return 'BB 3-Bet';
-  if(curScenario==='sb3bet') return 'SB 3-Bet';
-  return 'manuell';
-}
 
 /* ===== Render ===== */
 function render(){
   clampBB();
   renderBB();
   renderScenarios();
-  renderTable();
   renderSpot();
   const freq = buildFreq(curScenario, curHero, curBB, curVillain);
   const hd = hasActs(freq);
@@ -542,7 +499,6 @@ function renderScenarios(){
   $$('#scenarioTabs button').forEach(b=>b.onclick=()=>{
     curScenario=b.dataset.s;
     const newSc=getScenarioDef();
-    // Auto-select hero position
     if(newSc.positions.length===1){
       curHero=newSc.positions[0];
       if(newSc.needsVillain && !newSc.villainPositions.includes(curVillain)){
@@ -556,80 +512,59 @@ function renderScenarios(){
   });
 }
 
-function renderTable(){
+function renderMiniTable(container){
   const sc=getScenarioDef();
-  const wrap=$('#tableWrap');
-  // Remove old position buttons
-  wrap.querySelectorAll('.pos-btn,.villain-info').forEach(e=>e.remove());
+  let html='<div class="mini-table-wrap"><div class="mini-table"><div class="mini-table-felt"></div><div class="mini-ante">Ante</div></div>';
 
   for(const pos of POS){
-    const lay=POS_LAYOUT[pos];
-    const div=document.createElement('div');
-    div.className='pos-btn';
-    div.style.cssText=`top:${lay.top};left:${lay.left};transform:translate(-50%,-50%)`;
-    div.dataset.pos=pos;
-
+    const lay=MPOS_LAYOUT[pos];
     let chipClass='';
     let isClickable=false;
 
     if(sc.needsVillain){
-      // Hero ist fix (BB oder SB), Villain wird gewaehlt
-      if(pos===curHero){
-        chipClass='active';
-      } else if(pos===curVillain){
-        chipClass='villain';
-      } else if(sc.villainPositions.includes(pos)){
-        isClickable=true;
-      } else {
-        chipClass='dimmed';
+      if(pos===curHero) chipClass='active';
+      else if(pos===curVillain) chipClass='villain';
+      else if(sc.villainPositions.includes(pos)) isClickable=true;
+      else chipClass='dimmed';
+    } else {
+      if(pos===curHero) chipClass='active';
+      else if(sc.positions.includes(pos)) isClickable=true;
+      else chipClass='dimmed';
+    }
+
+    let blindTag='';
+    if(pos==='SB') blindTag='<span class="mpos-blind" style="top:100%;left:50%;transform:translateX(-50%);margin-top:1px">0.5BB</span>';
+    else if(pos==='BB') blindTag='<span class="mpos-blind" style="top:100%;left:50%;transform:translateX(-50%);margin-top:1px">1BB</span>';
+
+    html+=`<div class="mpos-btn ${chipClass}" data-pos="${pos}" style="top:${lay.top}px;left:${lay.left}px;transform:translate(-50%,-50%)${isClickable?';cursor:pointer':''}"><div class="mpos-chip">${PL[pos]}</div>${blindTag}</div>`;
+  }
+  html+='</div>';
+
+  if(sc.needsVillain && curVillain){
+    html+=`<div class="villain-info">Hero: <b>${PL[curHero]}</b> &middot; Villain: <b>${PL[curVillain]}</b></div>`;
+  }
+
+  container.innerHTML=html;
+
+  // Bind click events
+  container.querySelectorAll('.mpos-btn').forEach(btn=>{
+    const pos=btn.dataset.pos;
+    if(sc.needsVillain){
+      if(sc.villainPositions.includes(pos) && pos!==curHero){
+        btn.style.cursor='pointer';
+        btn.onclick=()=>{curVillain=pos;selHand=null;render()};
       }
     } else {
-      // Hero wird gewaehlt
-      if(pos===curHero){
-        chipClass='active';
-      } else if(sc.positions.includes(pos)){
-        isClickable=true;
-      } else {
-        chipClass='dimmed';
+      if(sc.positions.includes(pos) && pos!==curHero){
+        btn.style.cursor='pointer';
+        btn.onclick=()=>{curHero=pos;selHand=null;render()};
       }
     }
-
-    if(chipClass) div.classList.add(chipClass);
-    div.innerHTML=`<div class="pos-chip">${PL[pos]}</div><span class="pos-chip-label">${curBB} BB</span>`;
-
-    if(isClickable){
-      div.style.cursor='pointer';
-      div.onclick=()=>{
-        if(sc.needsVillain){
-          curVillain=pos;
-        } else {
-          curHero=pos;
-        }
-        selHand=null;
-        render();
-      };
-    } else if(chipClass==='villain'){
-      div.style.cursor='pointer';
-      div.onclick=()=>{/* already selected villain */};
-    }
-
-    wrap.appendChild(div);
-  }
-
-  // Villain-Info
-  if(sc.needsVillain && curVillain){
-    const info=document.createElement('div');
-    info.className='villain-info';
-    info.innerHTML=`Hero: <b>${PL[curHero]}</b> &middot; Villain: <b>${PL[curVillain]}</b>`;
-    wrap.appendChild(info);
-  }
-
-  // Update table label
-  $('#tableLabel').textContent = sc.desc;
+  });
 }
 
 function renderSpot(){
-  $('#spotBar').innerHTML=getSpotDescription();
+  // Spot description is now rendered inside sidebar
 }
 
 function renderGrid(freq, hd){
@@ -641,7 +576,7 @@ function renderGrid(freq, hd){
     const ov=document.createElement('div');ov.className='nd-ov';
     ov.innerHTML=`<div class="nd-msg">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-      Keine Daten fuer diesen Spot</div>`;
+      Keine Daten für diesen Spot</div>`;
     gw.appendChild(ov);
     return;
   }
@@ -681,6 +616,12 @@ function renderEmpty(){
 
 function renderSB(freq, hd){
   let h='';
+
+  // Mini-Tisch oben in der Sidebar
+  h+='<div class="sb"><h3>Position</h3><div id="miniTableContainer"></div></div>';
+
+  // Spot-Beschreibung
+  h+=`<div class="sb"><h3>Spot</h3><div class="spot-desc">${getSpotDescription()}</div></div>`;
 
   if(hd){
     // Totals
@@ -735,10 +676,14 @@ function renderSB(freq, hd){
       if(not){h+=`<div class="rl" style="color:var(${AM[a].cv})">${AM[a].label.toUpperCase()}</div>${esc(not)}<br><br>`;hasR=true}
     }
     if(!hasR)h+='<span style="color:var(--mut)">&ndash;</span>';
-    h+=`<div class="src-tag">Quelle: ${esc(getSourceLabel())}</div></div></div>`;
+    h+=`</div></div>`;
   }
 
   $('#sidebar').innerHTML=h;
+
+  // Render mini table after innerHTML is set
+  const mtc=document.getElementById('miniTableContainer');
+  if(mtc) renderMiniTable(mtc);
 }
 
 /* ===== Keyboard ===== */
@@ -756,7 +701,6 @@ document.addEventListener('keydown',e=>{
   }
   else if(e.key==='Backspace'){
     e.preventDefault();
-    // Cycle through scenarios backwards
     const idx=SCENARIOS.findIndex(s=>s.id===curScenario);
     if(idx>0){curScenario=SCENARIOS[idx-1].id;const sc=getScenarioDef();if(sc.positions.length===1)curHero=sc.positions[0];else if(!sc.positions.includes(curHero))curHero=sc.positions[0];selHand=null;render()}
   }

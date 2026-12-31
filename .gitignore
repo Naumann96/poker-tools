@@ -1,5 +1,6 @@
 # Screenshots und Analysen bleiben im Bilder-Ordner, nicht im Repo
 *.png
+!logo.png
 *.jpg
 *.jpeg
 analyse.json
