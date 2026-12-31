@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>Session-Review &middot; CreeD_XCVI</title>
+<title>Session-Review &middot; HitYourChance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -345,14 +345,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
         Analyse-Ordner w&auml;hlen
       </button>
-      <span class="folder-info" id="folder-info">Noch kein Ordner gew&auml;hlt</span>
+      <span class="folder-info" id="folder-info">Gleicher Ordner wie Hand-Analyse</span>
     </div>
   </div>
 
   <div id="empty-state" class="empty-state">
     <div class="empty-icon">&#x1F4CA;</div>
     <h2>Session-Review starten</h2>
-    <p>W&auml;hle deinen <strong>Analyse-Ordner</strong>, um dein Poker-Dashboard zu laden. Die App liest alle Monatsordner mit <code>analyse.json</code> und visualisiert deine Entwicklung.</p>
+    <p>Gleicher Ordner wie in der <strong>Hand-Analyse</strong> &ndash; einfach oben auf den Button klicken. Falls du die Hand-Analyse schon benutzt hast, wird der Ordner automatisch geladen.</p>
     <div class="empty-steps">
       <div class="empty-step"><span class="step-num">1</span> Ordner w&auml;hlen</div>
       <div class="empty-step"><span class="step-num">2</span> Freigabe best&auml;tigen</div>
@@ -897,6 +897,27 @@ async function loadAndRender(dirHandle) {
   }
 }
 
+// IndexedDB – gleicher Store wie Hand-Analyse
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open("poker-analyse", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kvGet(k) { try { const db = await idb(); return await new Promise(res => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function kvSet(k, v) { try { const db = await idb(); db.transaction("kv", "readwrite").objectStore("kv").put(v, k); } catch (e) {} }
+
+// Versuche gespeicherten Ordner automatisch zu laden
+async function tryAutoLoad() {
+  try {
+    const saved = await kvGet("root");
+    if (!saved) return false;
+    const perm = await saved.queryPermission({ mode: 'read' });
+    if (perm === 'granted') {
+      await loadAndRender(saved);
+      return true;
+    }
+    // Permission nicht mehr aktiv – beim naechsten Klick neu anfragen
+    return false;
+  } catch (e) { return false; }
+}
+
 // Ordner-Button
 document.getElementById('btn-pick').addEventListener('click', async () => {
   if (!('showDirectoryPicker' in window)) {
@@ -905,7 +926,18 @@ document.getElementById('btn-pick').addEventListener('click', async () => {
     return;
   }
   try {
-    const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+    // Erst versuchen gespeicherten Handle mit Permission-Request zu nutzen
+    const saved = await kvGet("root");
+    if (saved) {
+      const perm = await saved.requestPermission({ mode: 'read' });
+      if (perm === 'granted') {
+        await loadAndRender(saved);
+        return;
+      }
+    }
+    // Sonst neuen Picker oeffnen
+    const dirHandle = await window.showDirectoryPicker({ id:"poker-analyse", mode:"read", startIn:"pictures" });
+    await kvSet("root", dirHandle);
     await loadAndRender(dirHandle);
   } catch (err) {
     if (err.name !== 'AbortError') {
@@ -914,6 +946,9 @@ document.getElementById('btn-pick').addEventListener('click', async () => {
     }
   }
 });
+
+// Auto-Load beim Seitenstart
+tryAutoLoad();
 
 // Resize: Chart neu zeichnen
 let resizeTimer;
