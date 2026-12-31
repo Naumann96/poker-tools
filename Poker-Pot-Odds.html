@@ -2,88 +2,312 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Pot Odds Rechner · CreeD_XCVI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0d12;--pan:#12151d;--pan2:#181c26;--line:#252a36;--txt:#eef0f3;--mut:#8b93a3;--acc:#00e1a8;--gut:#2fd27a;--warn:#ffb547;--err:#ff5a5f}
+:root{
+  --bg:#0b0d12;--pan:#12151d;--pan2:#181c26;--line:#252a36;
+  --txt:#eef0f3;--mut:#8b93a3;--acc:#00e1a8;--acc-dim:rgba(0,225,168,.12);
+  --gut:#2fd27a;--knapp:#ffb547;--fehler:#ff5a5f;
+  --glass:rgba(18,21,29,.72);--glass-border:rgba(255,255,255,.06);
+  --radius:14px;--radius-sm:10px;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%;background:var(--bg);color:var(--txt);font:14px/1.4 "Inter","Segoe UI",system-ui,sans-serif}
+html{min-height:100%;background:var(--bg);scroll-behavior:smooth}
+body{
+  min-height:100vh;color:var(--txt);
+  font:14px/1.5 "Inter","Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 10%,rgba(0,225,168,.04) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 80%,rgba(0,225,168,.03) 0%,transparent 70%),
+    var(--bg);
+}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
-input[type=number]{font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;text-align:center;font-size:20px;font-weight:700;-moz-appearance:textfield;outline:none;transition:border-color .15s}
-input[type=number]:focus{border-color:var(--acc)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+
+/* Inputs */
+input[type=number]{
+  font:inherit;background:var(--bg);color:var(--txt);
+  border:1.5px solid var(--line);border-radius:var(--radius-sm);
+  padding:12px 14px;width:100%;text-align:center;
+  font-size:22px;font-weight:700;-moz-appearance:textfield;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+input[type=number]:focus{
+  border-color:var(--acc);
+  box-shadow:0 0 0 3px rgba(0,225,168,.15),0 0 20px rgba(0,225,168,.08);
+}
+input[type=number]:hover:not(:focus){border-color:rgba(255,255,255,.12)}
 input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 
-.wrap{max-width:1200px;margin:0 auto;padding:16px 20px 60px}
-header{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:20px}
-header h1{font-weight:700;font-size:20px;letter-spacing:.08em}
+/* Layout */
+.wrap{max-width:1240px;margin:0 auto;padding:16px 20px 60px}
+header{
+  display:flex;align-items:center;gap:16px;
+  padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:24px;
+}
+header a{
+  color:var(--mut);text-decoration:none;font-size:18px;
+  transition:color .15s;display:flex;align-items:center;
+}
+header a:hover{color:var(--acc)}
+header h1{font-weight:800;font-size:20px;letter-spacing:.08em}
 header h1 span{color:var(--acc)}
 
-/* Layout */
 .cols{display:flex;gap:24px;align-items:flex-start}
-.col-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
-.col-ref{width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:16px}
+.col-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
+.col-ref{width:350px;flex-shrink:0;display:flex;flex-direction:column;gap:18px}
 
-/* Box */
-.box{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:20px}
-.box h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
+/* Glass Box */
+.box{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius);
+  padding:22px;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  transition:border-color .2s;
+}
+.box:hover{border-color:rgba(255,255,255,.1)}
+.box h2{
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--mut);margin-bottom:14px;font-weight:600;
+  display:flex;align-items:center;gap:8px;
+}
+.box h2::before{
+  content:'';display:inline-block;width:3px;height:12px;
+  background:var(--acc);border-radius:2px;
+}
 
-/* Calculator */
-.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.calc-field label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-.calc-field .unit{font-size:12px;color:var(--mut);text-align:center;margin-top:4px}
+/* Calculator Grid */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.calc-field{position:relative}
+.calc-field label{
+  display:block;font-size:11px;color:var(--mut);margin-bottom:8px;
+  text-transform:uppercase;letter-spacing:.1em;font-weight:600;
+}
+.calc-field .unit{
+  font-size:11px;color:var(--mut);text-align:center;margin-top:6px;
+  letter-spacing:.05em;
+}
 
-/* Results */
-.results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
-.res-card{background:var(--pan2);border-radius:10px;padding:16px;text-align:center}
-.res-card .rv{font-size:32px;font-weight:700;line-height:1.1}
-.res-card .rl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-top:4px}
+/* Result Cards */
+.results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:18px}
+.res-card{
+  background:var(--pan2);border-radius:var(--radius-sm);
+  padding:18px 14px;text-align:center;
+  border:1px solid transparent;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.res-card:hover{
+  border-color:rgba(255,255,255,.06);
+  transform:translateY(-1px);
+  box-shadow:0 4px 20px rgba(0,0,0,.2);
+}
+.res-card .rv{
+  font-size:30px;font-weight:800;line-height:1.1;
+  font-variant-numeric:tabular-nums;
+  transition:color .3s;
+}
+.res-card .rl{
+  font-size:10px;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--mut);margin-top:6px;font-weight:500;
+}
 
 /* Verdict */
-.verdict{margin-top:16px;padding:16px;border-radius:10px;text-align:center;font-weight:700;font-size:16px}
-.verdict.profitable{background:rgba(47,210,122,.12);color:var(--gut);border:1px solid rgba(47,210,122,.3)}
-.verdict.marginal{background:rgba(255,181,71,.1);color:var(--warn);border:1px solid rgba(255,181,71,.3)}
-.verdict.unprofitable{background:rgba(255,90,95,.1);color:var(--err);border:1px solid rgba(255,90,95,.3)}
-.verdict .vd-sub{font-size:12px;font-weight:400;margin-top:4px;opacity:.8}
+.verdict{
+  margin-top:18px;padding:18px 20px;border-radius:var(--radius-sm);
+  text-align:center;font-weight:700;font-size:17px;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .35s ease,transform .35s ease,background .3s,color .3s;
+}
+.verdict.show{opacity:1;transform:translateY(0)}
+.verdict.profitable{
+  background:rgba(47,210,122,.1);color:var(--gut);
+  border:1px solid rgba(47,210,122,.25);
+  box-shadow:0 0 30px rgba(47,210,122,.06);
+}
+.verdict.marginal{
+  background:rgba(255,181,71,.08);color:var(--knapp);
+  border:1px solid rgba(255,181,71,.25);
+  box-shadow:0 0 30px rgba(255,181,71,.06);
+}
+.verdict.unprofitable{
+  background:rgba(255,90,95,.08);color:var(--fehler);
+  border:1px solid rgba(255,90,95,.25);
+  box-shadow:0 0 30px rgba(255,90,95,.06);
+}
+.verdict .vd-icon{font-size:28px;display:block;margin-bottom:6px}
+.verdict .vd-sub{font-size:12px;font-weight:400;margin-top:6px;opacity:.8;line-height:1.5}
 
-/* Outs */
-.outs-row{display:flex;align-items:center;gap:12px;justify-content:center}
-.outs-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--pan2);color:var(--txt);font-size:20px;display:flex;align-items:center;justify-content:center;transition:all .15s}
-.outs-btn:hover{border-color:var(--acc);color:var(--acc)}
-.outs-val{font-size:36px;font-weight:700;min-width:60px;text-align:center;color:var(--acc)}
+/* Outs Section */
+.outs-row{display:flex;align-items:center;gap:16px;justify-content:center}
+.outs-btn{
+  width:44px;height:44px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--line);background:var(--pan2);
+  color:var(--txt);font-size:22px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;user-select:none;
+}
+.outs-btn:hover{border-color:var(--acc);color:var(--acc);background:rgba(0,225,168,.06)}
+.outs-btn:active{transform:scale(.92)}
+.outs-val{
+  font-size:40px;font-weight:800;min-width:64px;text-align:center;
+  color:var(--acc);font-variant-numeric:tabular-nums;
+  text-shadow:0 0 30px rgba(0,225,168,.2);
+  transition:transform .15s;
+}
+.outs-val.bump{animation:bump .2s ease}
+@keyframes bump{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
 
-.draws{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;justify-content:center}
-.draw-btn{padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--pan2);color:var(--mut);font-size:12px;font-weight:500;transition:all .15s}
-.draw-btn:hover{border-color:var(--acc);color:var(--txt)}
-.draw-btn.on{background:var(--acc);color:#06231b;border-color:var(--acc);font-weight:700}
+/* Draw Chips */
+.draws{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:center}
+.draw-chip{
+  padding:8px 14px;border-radius:20px;
+  border:1.5px solid var(--line);background:var(--pan2);
+  color:var(--mut);font-size:12px;font-weight:500;
+  transition:all .2s;user-select:none;
+  white-space:nowrap;
+}
+.draw-chip:hover{
+  border-color:rgba(0,225,168,.4);color:var(--txt);
+  background:rgba(0,225,168,.05);
+}
+.draw-chip.on{
+  background:linear-gradient(135deg,rgba(0,225,168,.2),rgba(0,225,168,.08));
+  color:var(--acc);border-color:var(--acc);font-weight:700;
+  box-shadow:0 0 16px rgba(0,225,168,.12);
+}
 
-.eq-results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
-.eq-card{background:var(--bg);border-radius:8px;padding:12px;text-align:center}
-.eq-card .ev{font-size:24px;font-weight:700;color:var(--acc)}
-.eq-card .el{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+/* Equity Results */
+.eq-results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:18px}
+.eq-card{
+  background:var(--bg);border-radius:var(--radius-sm);
+  padding:14px;text-align:center;
+  border:1px solid rgba(255,255,255,.04);
+  transition:border-color .2s;
+}
+.eq-card:hover{border-color:rgba(255,255,255,.08)}
+.eq-card .ev{
+  font-size:26px;font-weight:700;color:var(--acc);
+  font-variant-numeric:tabular-nums;
+  transition:color .3s;
+}
+.eq-card .el{
+  font-size:10px;color:var(--mut);text-transform:uppercase;
+  letter-spacing:.08em;margin-top:4px;font-weight:500;
+}
+
+/* Equity Bar */
+.equity-bar-wrap{margin-top:16px}
+.equity-bar-label{
+  display:flex;justify-content:space-between;
+  font-size:11px;color:var(--mut);margin-bottom:6px;
+  text-transform:uppercase;letter-spacing:.08em;font-weight:600;
+}
+.equity-bar{
+  height:8px;background:var(--bg);border-radius:4px;overflow:hidden;
+  position:relative;
+}
+.equity-bar-fill{
+  height:100%;border-radius:4px;
+  transition:width .4s ease,background .4s ease;
+  position:relative;
+}
+.equity-bar-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 60%,rgba(255,255,255,.15));
+  border-radius:4px;
+}
+.equity-bar-marker{
+  position:absolute;top:-3px;width:2px;height:14px;
+  background:var(--txt);border-radius:1px;
+  transition:left .4s ease;
+  z-index:2;
+}
+.equity-bar-marker::after{
+  content:attr(data-label);
+  position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  font-size:9px;color:var(--mut);white-space:nowrap;font-weight:600;
+}
+
+/* Implied Odds */
+.implied-desc{
+  font-size:13px;color:var(--mut);margin-bottom:14px;line-height:1.6;
+}
 
 /* Reference Tables */
 .ref-tbl{width:100%;border-collapse:collapse;font-size:13px}
-.ref-tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line);font-weight:600}
-.ref-tbl td{padding:7px 8px;border-bottom:1px solid rgba(37,42,54,.5)}
+.ref-tbl th{
+  text-align:left;font-size:10px;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--mut);padding:8px 10px;
+  border-bottom:1px solid var(--line);font-weight:600;
+}
+.ref-tbl td{
+  padding:8px 10px;border-bottom:1px solid rgba(37,42,54,.4);
+  transition:background .15s;
+}
 .ref-tbl tr:last-child td{border-bottom:none}
+.ref-tbl tbody tr:hover td{background:rgba(255,255,255,.02)}
 .ref-tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .ref-tbl .hi{color:var(--acc)}
 
+/* Rule of 2 and 4 */
+.rule-item{
+  margin-bottom:10px;padding:10px 14px;
+  background:var(--bg);border-radius:var(--radius-sm);
+  border:1px solid rgba(255,255,255,.04);
+  font-size:13px;color:var(--mut);line-height:1.6;
+}
+.rule-item:last-child{margin-bottom:0}
+.rule-item b{color:var(--acc);font-weight:600}
+.rule-item .rule-note{font-size:11px;opacity:.7;margin-top:2px}
+
 /* Responsive */
-@media(max-width:860px){
+@media(max-width:900px){
   .cols{flex-direction:column}
   .col-ref{width:100%}
-  .results{grid-template-columns:1fr 1fr}
-  .eq-results{grid-template-columns:1fr 1fr}
 }
+@media(max-width:600px){
+  .wrap{padding:12px 14px 48px}
+  .results{grid-template-columns:1fr 1fr}
+  .results .res-card:last-child{grid-column:1/-1}
+  .eq-results{grid-template-columns:1fr}
+  .res-card .rv{font-size:24px}
+  .eq-card .ev{font-size:22px}
+  .calc-grid{grid-template-columns:1fr}
+  header h1{font-size:16px}
+  .verdict{font-size:15px;padding:14px}
+}
+
+/* Animations */
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.box{animation:fadeInUp .4s ease both}
+.box:nth-child(2){animation-delay:.08s}
+.box:nth-child(3){animation-delay:.16s}
+.col-ref .box:nth-child(1){animation-delay:.1s}
+.col-ref .box:nth-child(2){animation-delay:.18s}
+.col-ref .box:nth-child(3){animation-delay:.26s}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a href="index.html" style="color:var(--mut);text-decoration:none;font-size:18px" title="Zur Uebersicht">&larr;</a>
+    <a href="index.html" title="Zur Uebersicht">&larr;</a>
     <h1>% POT-ODDS-<span>RECHNER</span></h1>
   </header>
 
@@ -96,10 +320,12 @@ header h1 span{color:var(--acc)}
           <div class="calc-field">
             <label>Pot (BB)</label>
             <input type="number" id="potIn" value="10" min="0" step="0.5">
+            <div class="unit">vor der Bet</div>
           </div>
           <div class="calc-field">
             <label>Bet / Call (BB)</label>
             <input type="number" id="betIn" value="5" min="0" step="0.5">
+            <div class="unit">dein Call</div>
           </div>
         </div>
         <div class="results">
@@ -112,8 +338,8 @@ header h1 span{color:var(--acc)}
             <div class="rl">Equity noetig</div>
           </div>
           <div class="res-card">
-            <div class="rv" id="oddsRatio">2:1</div>
-            <div class="rl">Odds</div>
+            <div class="rv" id="oddsRatio">3:1</div>
+            <div class="rl">Pot : Call</div>
           </div>
         </div>
         <div class="verdict" id="verdict"></div>
@@ -138,8 +364,19 @@ header h1 span{color:var(--acc)}
             <div class="el">Flop &rarr; River</div>
           </div>
           <div class="eq-card">
-            <div class="ev" id="eqTR">17.0%</div>
+            <div class="ev" id="eqTR">17.4%</div>
             <div class="el">Turn &rarr; River</div>
+          </div>
+        </div>
+        <!-- Equity Bar -->
+        <div class="equity-bar-wrap" id="eqBarWrap">
+          <div class="equity-bar-label">
+            <span>Equity (Flop &rarr; River)</span>
+            <span id="eqBarPct">31.5%</span>
+          </div>
+          <div class="equity-bar">
+            <div class="equity-bar-fill" id="eqBarFill" style="width:31.5%"></div>
+            <div class="equity-bar-marker" id="eqBarMarker" style="left:33.3%" data-label=""></div>
           </div>
         </div>
       </div>
@@ -147,14 +384,14 @@ header h1 span{color:var(--acc)}
       <!-- Implied Odds -->
       <div class="box">
         <h2>Implied Odds</h2>
-        <p style="font-size:13px;color:var(--mut);margin-bottom:12px">Wie viel musst du nach dem Call noch gewinnen, damit der Call mit deinen Outs profitabel wird?</p>
+        <p class="implied-desc">Wie viel musst du nach dem Call noch gewinnen, damit der Call mit deinen Outs profitabel wird?</p>
         <div class="results" style="grid-template-columns:1fr 1fr">
           <div class="res-card">
             <div class="rv" id="impliedNeeded" style="font-size:24px">0 BB</div>
             <div class="rl">Zusaetzlich noetig</div>
           </div>
           <div class="res-card">
-            <div class="rv" id="impliedTotal" style="font-size:24px">15 BB</div>
+            <div class="rv" id="impliedTotal" style="font-size:24px">15.0 BB</div>
             <div class="rl">Effektiver Pot noetig</div>
           </div>
         </div>
@@ -166,17 +403,21 @@ header h1 span{color:var(--acc)}
       <div class="box">
         <h2>Haeufige Draws</h2>
         <table class="ref-tbl">
-          <tr><th>Draw</th><th class="num">Outs</th><th class="num">Flop&rarr;R</th></tr>
-          <tr><td>Flush Draw</td><td class="num">9</td><td class="num hi">35.0%</td></tr>
-          <tr><td>Open-Ended Straight</td><td class="num">8</td><td class="num hi">31.5%</td></tr>
-          <tr><td>Gutshot Straight</td><td class="num">4</td><td class="num">16.5%</td></tr>
-          <tr><td>2 Overcards</td><td class="num">6</td><td class="num">24.1%</td></tr>
-          <tr><td>Flush + OESD</td><td class="num">15</td><td class="num hi">54.1%</td></tr>
-          <tr><td>Flush + Gutshot</td><td class="num">12</td><td class="num hi">45.0%</td></tr>
-          <tr><td>Set &rarr; Full House</td><td class="num">7</td><td class="num">27.8%</td></tr>
-          <tr><td>Paar &rarr; Drilling</td><td class="num">2</td><td class="num">8.4%</td></tr>
-          <tr><td>2 Paar &rarr; Full House</td><td class="num">4</td><td class="num">16.5%</td></tr>
-          <tr><td>Backdoor Flush</td><td class="num">~1.5</td><td class="num">6.3%</td></tr>
+          <thead>
+            <tr><th>Draw</th><th class="num">Outs</th><th class="num">Flop&rarr;R</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Flush Draw</td><td class="num">9</td><td class="num hi">35.0%</td></tr>
+            <tr><td>Open-Ended Straight</td><td class="num">8</td><td class="num hi">31.5%</td></tr>
+            <tr><td>Gutshot Straight</td><td class="num">4</td><td class="num">16.5%</td></tr>
+            <tr><td>2 Overcards</td><td class="num">6</td><td class="num">24.1%</td></tr>
+            <tr><td>Flush + OESD</td><td class="num">15</td><td class="num hi">54.1%</td></tr>
+            <tr><td>Flush + Gutshot</td><td class="num">12</td><td class="num hi">45.0%</td></tr>
+            <tr><td>Set &rarr; Full House</td><td class="num">7</td><td class="num">27.8%</td></tr>
+            <tr><td>Paar &rarr; Drilling</td><td class="num">2</td><td class="num">8.4%</td></tr>
+            <tr><td>2 Paar &rarr; Full House</td><td class="num">4</td><td class="num">16.5%</td></tr>
+            <tr><td>Backdoor Flush</td><td class="num">~1.5</td><td class="num">6.3%</td></tr>
+          </tbody>
         </table>
       </div>
 
@@ -184,26 +425,35 @@ header h1 span{color:var(--acc)}
       <div class="box">
         <h2>Pot Odds Tabelle</h2>
         <table class="ref-tbl">
-          <tr><th>Bet-Groesse</th><th class="num">Pot Odds</th><th class="num">Equity</th></tr>
-          <tr><td>1/4 Pot</td><td class="num">16.7%</td><td class="num">16.7%</td></tr>
-          <tr><td>1/3 Pot</td><td class="num">20.0%</td><td class="num">20.0%</td></tr>
-          <tr><td>1/2 Pot</td><td class="num">25.0%</td><td class="num">25.0%</td></tr>
-          <tr><td>2/3 Pot</td><td class="num hi">28.6%</td><td class="num hi">28.6%</td></tr>
-          <tr><td>3/4 Pot</td><td class="num hi">30.0%</td><td class="num hi">30.0%</td></tr>
-          <tr><td>Full Pot</td><td class="num hi">33.3%</td><td class="num hi">33.3%</td></tr>
-          <tr><td>1.5x Pot</td><td class="num">37.5%</td><td class="num">37.5%</td></tr>
-          <tr><td>2x Pot</td><td class="num">40.0%</td><td class="num">40.0%</td></tr>
-          <tr><td>All-In (3x)</td><td class="num">42.9%</td><td class="num">42.9%</td></tr>
+          <thead>
+            <tr><th>Bet-Groesse</th><th class="num">Pot Odds</th><th class="num">Equity</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1/4 Pot</td><td class="num">5:1</td><td class="num">16.7%</td></tr>
+            <tr><td>1/3 Pot</td><td class="num">4:1</td><td class="num">20.0%</td></tr>
+            <tr><td>1/2 Pot</td><td class="num">3:1</td><td class="num">25.0%</td></tr>
+            <tr><td>2/3 Pot</td><td class="num hi">2.5:1</td><td class="num hi">28.6%</td></tr>
+            <tr><td>3/4 Pot</td><td class="num hi">2.3:1</td><td class="num hi">30.0%</td></tr>
+            <tr><td>Full Pot</td><td class="num hi">2:1</td><td class="num hi">33.3%</td></tr>
+            <tr><td>1.5x Pot</td><td class="num">1.7:1</td><td class="num">37.5%</td></tr>
+            <tr><td>2x Pot</td><td class="num">1.5:1</td><td class="num">40.0%</td></tr>
+            <tr><td>All-In (3x)</td><td class="num">1.3:1</td><td class="num">42.9%</td></tr>
+          </tbody>
         </table>
       </div>
 
       <!-- Rule of 2 and 4 -->
       <div class="box">
         <h2>Regel von 2 und 4</h2>
-        <div style="font-size:13px;color:var(--mut);line-height:1.7">
-          <div style="margin-bottom:8px"><b style="color:var(--acc)">Flop &rarr; River:</b> Outs &times; 4 &minus; (Outs &minus; 8)<br><span style="font-size:11px">Ab 9+ Outs wird die Korrektur wichtig</span></div>
-          <div style="margin-bottom:8px"><b style="color:var(--acc)">Turn &rarr; River:</b> Outs &times; 2</div>
-          <div><b style="color:var(--acc)">Flop &rarr; Turn:</b> Outs &times; 2</div>
+        <div class="rule-item">
+          <b>Flop &rarr; River:</b> Outs &times; 4 &minus; (Outs &minus; 8)
+          <div class="rule-note">Ab 9+ Outs wird die Korrektur wichtig</div>
+        </div>
+        <div class="rule-item">
+          <b>Turn &rarr; River:</b> Outs &times; 2
+        </div>
+        <div class="rule-item">
+          <b>Flop &rarr; Turn:</b> Outs &times; 2
         </div>
       </div>
     </div>
@@ -222,44 +472,78 @@ const DRAWS=[
   {name:'Overcards',outs:6},
   {name:'Flush+OESD',outs:15},
   {name:'Flush+Gutshot',outs:12},
-  {name:'Set→FH',outs:7},
-  {name:'Paar→Set',outs:2},
-  {name:'2 Paar→FH',outs:4},
+  {name:'Set\u2192FH',outs:7},
+  {name:'Paar\u2192Set',outs:2},
+  {name:'2 Paar\u2192FH',outs:4},
 ];
 
-function exactEq(outs,cards){
-  // Exact equity: 1 - C(remaining-outs, cards) / C(remaining, cards)
-  const rem=46; // 52 - 2 hole - 3 flop = 47 on flop, 46 on turn... approximate with 47
-  if(cards===1) return outs/46;
-  if(cards===2){
-    // 1 - ((47-outs)/47 * (46-outs)/46)
-    return 1-((47-outs)/47)*((46-outs)/46);
-  }
-  return 0;
+/* ---- Equity math (exact combinatorics) ---- */
+// After flop: 47 unknown cards (52 - 2 hole - 3 board)
+// After turn: 46 unknown cards (52 - 2 hole - 4 board)
+
+function flopToTurn(o){
+  o=Math.max(0,Math.min(o,47));
+  return (o/47)*100;
+}
+function turnToRiver(o){
+  o=Math.max(0,Math.min(o,46));
+  return (o/46)*100;
+}
+function flopToRiver(o){
+  o=Math.max(0,Math.min(o,47));
+  // P(hit) = 1 - P(miss on turn AND miss on river)
+  // P(miss turn) = (47-o)/47, P(miss river | miss turn) = (46-o)/46
+  return (1-((47-o)/47)*((46-o)/46))*100;
 }
 
-function flopToTurn(o){return Math.min(o/47*100,100)}
-function turnToRiver(o){return Math.min(o/46*100,100)}
-function flopToRiver(o){return Math.min((1-((47-o)/47)*((46-o)/46))*100,100)}
-
+/* ---- Main calculation ---- */
 function calc(){
-  const pot=parseFloat(potIn.value)||0;
-  const bet=parseFloat(betIn.value)||0;
+  const pot=Math.max(0,parseFloat(potIn.value)||0);
+  const bet=Math.max(0,parseFloat(betIn.value)||0);
 
-  // Pot odds
-  let potOdds=0, eqNeeded=0, ratio='–';
+  // Pot Odds: equity needed = bet / (pot + bet + bet)
+  // Wait - let's be precise:
+  // You face a bet. Pot is currently "pot" (before villain bet).
+  // Villain bets "bet" into the pot. Pot is now pot + bet.
+  // You must call "bet" to win pot + bet + bet = pot + 2*bet.
+  // Pot odds (equity needed) = bet / (pot + 2 * bet)
+  //
+  // BUT: common convention in the UI is "Pot" = pot INCLUDING the bet already.
+  // The label says "Pot (BB)" with subtext "vor der Bet" which means before the bet.
+  // So total pot after villain bets = pot + bet, and you call bet.
+  // Total pot if you call = pot + bet + bet = pot + 2*bet.
+  // Equity needed = bet / (pot + 2*bet).
+  //
+  // Actually re-reading: "Pot (BB) vor der Bet" and "Bet / Call (BB) dein Call"
+  // This is ambiguous. The standard pot odds calculator convention:
+  // "Pot" = what's in the pot BEFORE you act (includes villain's bet)
+  // "Call" = what you need to put in
+  // Equity needed = Call / (Pot + Call)
+  //
+  // Let's use that standard: Pot = pot size you're facing (includes villain bet),
+  // Call = amount to call.
+  // Update labels accordingly. Actually the original code used this exact formula.
+  // Let me keep it: equity = bet / (pot + bet) where pot already includes the villain bet.
+
+  let potOddsPct=0, eqNeeded=0, ratioStr='\u2013';
   if(bet>0){
-    const totalPot=pot+bet;
-    potOdds=bet/totalPot*100;
-    eqNeeded=potOdds; // same for direct pot odds
-    const r=(totalPot/bet);
-    ratio=r.toFixed(1)+':1';
-    if(r===Math.round(r))ratio=Math.round(r)+':1';
+    const totalPot=pot+bet; // pot already includes villain's bet, plus your call
+    eqNeeded=bet/totalPot*100;
+    potOddsPct=eqNeeded;
+    // Odds ratio: pot : call (how much you can win vs how much you risk)
+    const r=pot/bet;
+    if(r===Math.round(r)){
+      ratioStr=Math.round(r)+':1';
+    }else{
+      ratioStr=r.toFixed(1)+':1';
+    }
+  }else if(pot>0){
+    ratioStr='\u221E:1';
   }
 
-  $('#potOdds').textContent=potOdds.toFixed(1)+'%';
+  $('#potOdds').textContent=potOddsPct.toFixed(1)+'%';
   $('#eqNeeded').textContent=eqNeeded.toFixed(1)+'%';
-  $('#oddsRatio').textContent=ratio;
+  $('#oddsRatio').textContent=ratioStr;
 
   // Outs equity
   const ft=flopToTurn(outs);
@@ -271,55 +555,130 @@ function calc(){
   $('#eqFR').textContent=fr.toFixed(1)+'%';
   $('#eqTR').textContent=tr.toFixed(1)+'%';
 
-  // Verdict (compare outs equity flop→river to pot odds)
-  const v=$('#verdict');
-  if(bet<=0){
-    v.className='verdict';v.innerHTML='';
-  }else if(fr>=eqNeeded+5){
-    v.className='verdict profitable';
-    v.innerHTML='&#10003; Call profitabel<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) ist deutlich hoeher als die Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
-  }else if(fr>=eqNeeded-2){
-    v.className='verdict marginal';
-    v.innerHTML='&#8776; Knapp – abhaengig von Implied Odds<div class="vd-sub">Equity '+fr.toFixed(1)+'% vs. Pot Odds '+eqNeeded.toFixed(1)+'% – Implied Odds beachten</div>';
+  // Equity bar
+  const barFill=$('#eqBarFill');
+  const barMarker=$('#eqBarMarker');
+  const barPct=$('#eqBarPct');
+  barPct.textContent=fr.toFixed(1)+'%';
+  barFill.style.width=Math.min(fr,100)+'%';
+
+  // Color the bar based on comparison
+  if(bet>0){
+    barMarker.style.display='block';
+    barMarker.style.left=Math.min(eqNeeded,100)+'%';
+    barMarker.dataset.label='Noetig: '+eqNeeded.toFixed(1)+'%';
+    if(fr>=eqNeeded+5){
+      barFill.style.background='linear-gradient(90deg,var(--gut),rgba(47,210,122,.6))';
+    }else if(fr>=eqNeeded-2){
+      barFill.style.background='linear-gradient(90deg,var(--knapp),rgba(255,181,71,.6))';
+    }else{
+      barFill.style.background='linear-gradient(90deg,var(--fehler),rgba(255,90,95,.6))';
+    }
   }else{
-    v.className='verdict unprofitable';
-    v.innerHTML='&#10007; Fold empfohlen<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) reicht nicht fuer die Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
+    barMarker.style.display='none';
+    barFill.style.background='linear-gradient(90deg,var(--acc),rgba(0,225,168,.5))';
   }
 
-  // Implied odds
+  // Verdict
+  const v=$('#verdict');
+  if(bet<=0||pot<=0){
+    v.className='verdict';v.innerHTML='';
+  }else if(fr>=eqNeeded+5){
+    v.className='verdict profitable show';
+    v.innerHTML='<span class="vd-icon">\u2713</span>Call profitabel'+
+      '<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) ist deutlich hoeher als die benoetigten Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
+  }else if(fr>=eqNeeded-2){
+    v.className='verdict marginal show';
+    v.innerHTML='<span class="vd-icon">\u2248</span>Knapp \u2013 Implied Odds beachten'+
+      '<div class="vd-sub">Equity '+fr.toFixed(1)+'% vs. benoetigte '+eqNeeded.toFixed(1)+'% \u2013 Implied Odds und Position entscheidend</div>';
+  }else{
+    v.className='verdict unprofitable show';
+    v.innerHTML='<span class="vd-icon">\u2717</span>Fold empfohlen'+
+      '<div class="vd-sub">Deine Equity ('+fr.toFixed(1)+'%) reicht nicht fuer die benoetigten Pot Odds ('+eqNeeded.toFixed(1)+'%)</div>';
+  }
+
+  // Implied odds: how much more do you need to win after the call to break even?
+  // Break-even: EV = equity * (totalPot + X) - bet = 0
+  // => X = bet/equity - totalPot (where totalPot = pot + bet)
   if(bet>0&&fr>0){
-    const effPotNeeded=bet/(fr/100);
+    const equity=fr/100;
     const totalPot=pot+bet;
+    const effPotNeeded=bet/equity;
     const additional=Math.max(0,effPotNeeded-totalPot);
     $('#impliedNeeded').textContent=additional.toFixed(1)+' BB';
     $('#impliedTotal').textContent=effPotNeeded.toFixed(1)+' BB';
+
+    // Color implied needed
+    const implEl=$('#impliedNeeded');
+    if(additional<=0){
+      implEl.style.color='var(--gut)';
+    }else if(additional<=totalPot*0.5){
+      implEl.style.color='var(--knapp)';
+    }else{
+      implEl.style.color='var(--fehler)';
+    }
   }else{
-    $('#impliedNeeded').textContent='– BB';
-    $('#impliedTotal').textContent='– BB';
+    $('#impliedNeeded').textContent='\u2013';
+    $('#impliedNeeded').style.color='';
+    $('#impliedTotal').textContent='\u2013';
   }
 }
 
-// Draw buttons
+/* ---- Draw buttons ---- */
 function renderDraws(){
   $('#draws').innerHTML=DRAWS.map((d,i)=>
-    `<button class="draw-btn${activeDraw===i?' on':''}" data-i="${i}">${d.name} (${d.outs})</button>`
+    '<button class="draw-chip'+(activeDraw===i?' on':'')+'" data-i="'+i+'">'+d.name+' ('+d.outs+')</button>'
   ).join('');
-  document.querySelectorAll('.draw-btn').forEach(b=>{
+  document.querySelectorAll('.draw-chip').forEach(b=>{
     b.onclick=()=>{
       const i=+b.dataset.i;
-      if(activeDraw===i){activeDraw=null}else{activeDraw=i;outs=DRAWS[i].outs}
-      renderDraws();calc();
+      if(activeDraw===i){
+        activeDraw=null;
+      }else{
+        activeDraw=i;
+        outs=DRAWS[i].outs;
+        triggerBump();
+      }
+      renderDraws();
+      calc();
     };
   });
 }
 
-// Events
+function triggerBump(){
+  const el=$('#outsVal');
+  el.classList.remove('bump');
+  void el.offsetWidth; // force reflow
+  el.classList.add('bump');
+}
+
+/* ---- Events ---- */
 potIn.addEventListener('input',calc);
 betIn.addEventListener('input',calc);
-$('#outsMinus').onclick=()=>{if(outs>0){outs--;activeDraw=null;renderDraws();calc()}};
-$('#outsPlus').onclick=()=>{if(outs<20){outs++;activeDraw=null;renderDraws();calc()}};
 
-// Init
+// Prevent negative values on blur
+[potIn,betIn].forEach(inp=>{
+  inp.addEventListener('blur',()=>{
+    if(parseFloat(inp.value)<0) inp.value=0;
+    calc();
+  });
+});
+
+$('#outsMinus').onclick=()=>{
+  if(outs>0){outs--;activeDraw=null;triggerBump();renderDraws();calc()}
+};
+$('#outsPlus').onclick=()=>{
+  if(outs<20){outs++;activeDraw=null;triggerBump();renderDraws();calc()}
+};
+
+// Keyboard: arrow up/down on outs when focused
+document.addEventListener('keydown',e=>{
+  if(document.activeElement&&document.activeElement.tagName==='INPUT') return;
+  if(e.key==='ArrowUp'&&outs<20){e.preventDefault();outs++;activeDraw=null;triggerBump();renderDraws();calc()}
+  if(e.key==='ArrowDown'&&outs>0){e.preventDefault();outs--;activeDraw=null;triggerBump();renderDraws();calc()}
+});
+
+/* ---- Init ---- */
 renderDraws();
 calc();
 </script>

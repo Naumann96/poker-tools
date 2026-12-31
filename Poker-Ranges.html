@@ -2,134 +2,192 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Preflop Charts · CreeD_XCVI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg:#0b0d12; --pan:#12151d; --pan2:#181c26; --line:#252a36;
-  --txt:#eef0f3; --mut:#8b93a3; --acc:#00e1a8;
+  --txt:#eef0f3; --mut:#8b93a3; --acc:#00e1a8; --acc-dim:rgba(0,225,168,.12);
   --c-ai:#c0392b; --c-r:#e74c3c; --c-c:#2fd27a; --c-f:#232838;
   --c-ai-t:#ffddd9; --c-r-t:#fff0ef; --c-c-t:#d5ffe8; --c-f-t:#8b93a3;
+  --radius:10px; --radius-sm:6px; --radius-xs:4px;
+  --glass:rgba(18,21,29,.72); --glass-border:rgba(255,255,255,.06);
+  --shadow:0 4px 24px rgba(0,0,0,.35);
+  --transition:all .2s cubic-bezier(.4,0,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--bg);color:var(--txt);font:14px/1.4 "Inter","Segoe UI",system-ui,sans-serif}
+html,body{height:100%;background:var(--bg);color:var(--txt);font:14px/1.5 "Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--mut)}
 
-.wrap{max-width:1440px;margin:0 auto;padding:16px 20px 40px}
+.wrap{max-width:1480px;margin:0 auto;padding:20px 24px 48px}
 
-/* Header */
-header{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
-header h1{font-weight:700;font-size:20px;letter-spacing:.08em}
+/* ===== Header ===== */
+header{display:flex;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.back-btn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--line);color:var(--mut);text-decoration:none;font-size:18px;transition:var(--transition)}
+.back-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-dim)}
+header h1{font-weight:800;font-size:22px;letter-spacing:.06em}
 header h1 span{color:var(--acc)}
-.fmt-hint{font-size:12px;color:var(--mut);margin-left:auto;letter-spacing:.03em}
+.fmt-hint{font-size:12px;color:var(--mut);margin-left:auto;letter-spacing:.03em;background:var(--pan);padding:6px 14px;border-radius:20px;border:1px solid var(--line)}
 .fmt-hint b{color:var(--txt)}
 
-/* BB Row */
-.bb-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.bb-label{color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
-.bb-pills{display:flex;gap:3px;flex-wrap:wrap}
-.bb-pills button{min-width:36px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--pan2);color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;text-align:center;transition:all .15s}
-.bb-pills button:hover{border-color:var(--acc);color:var(--txt)}
-.bb-pills button.on{background:var(--acc);color:#06231b;border-color:var(--acc);font-weight:700}
+/* ===== BB Selector ===== */
+.bb-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.bb-label{color:var(--mut);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.bb-pills{display:flex;gap:4px;flex-wrap:wrap}
+.bb-pills button{min-width:40px;padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--pan);color:var(--mut);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;text-align:center;transition:var(--transition);position:relative;overflow:hidden}
+.bb-pills button::after{content:'';position:absolute;inset:0;background:var(--acc);opacity:0;transition:opacity .2s}
+.bb-pills button:hover{border-color:rgba(0,225,168,.4);color:var(--txt)}
+.bb-pills button.on{background:var(--acc);color:#06231b;border-color:var(--acc);font-weight:700;box-shadow:0 0 16px rgba(0,225,168,.2)}
+.bb-pills button.on::after{display:none}
 
-/* Action Tree */
-.tree-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
+/* ===== Breadcrumb ===== */
+.breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;color:var(--mut);min-height:22px;flex-wrap:wrap}
+.bc-item{padding:3px 10px;border-radius:12px;background:var(--pan);border:1px solid var(--line);font-weight:600;transition:var(--transition)}
+.bc-sep{opacity:.4;font-size:10px}
+.bc-item.bc-allin{background:rgba(192,57,43,.15);border-color:rgba(192,57,43,.3);color:var(--c-ai-t)}
+.bc-item.bc-raise{background:rgba(231,76,60,.12);border-color:rgba(231,76,60,.3);color:var(--c-r-t)}
+.bc-item.bc-call{background:rgba(47,210,122,.1);border-color:rgba(47,210,122,.3);color:var(--c-c-t)}
+.bc-item.bc-fold{background:var(--pan2);border-color:var(--line);color:var(--c-f-t);opacity:.5}
+.bc-item.bc-active{background:var(--acc-dim);border-color:rgba(0,225,168,.4);color:var(--acc)}
+
+/* ===== Action Tree ===== */
+.tree-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
 .tree-ctrls{display:flex;gap:4px;padding-top:8px;flex-shrink:0}
-.tree-ctrls button{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--pan);color:var(--mut);font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s}
-.tree-ctrls button:hover{border-color:var(--acc);color:var(--txt)}
+.tree-ctrls button{width:32px;height:32px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--pan);color:var(--mut);font-size:15px;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+.tree-ctrls button:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-dim)}
+.tree-ctrls button:active{transform:scale(.92)}
 .tree-cards{display:flex;gap:6px;flex-wrap:nowrap}
 
 /* Tree Card */
-.tc{background:var(--pan);border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-width:76px;text-align:center;transition:all .15s;cursor:pointer;flex-shrink:0}
-.tc:hover:not(.tc-folded):not(.tc-done){border-color:var(--acc)}
-.tc-active{border-color:var(--acc);background:#0a2920;box-shadow:0 0 16px rgba(0,225,168,.12)}
-.tc-folded{opacity:.3;cursor:default}
+.tc{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:var(--radius);padding:10px 14px;min-width:80px;text-align:center;transition:var(--transition);cursor:pointer;flex-shrink:0;position:relative}
+.tc:hover:not(.tc-folded):not(.tc-done){border-color:rgba(0,225,168,.35);transform:translateY(-1px)}
+.tc-active{border-color:var(--acc) !important;background:rgba(0,225,168,.06) !important;box-shadow:0 0 24px rgba(0,225,168,.1),inset 0 0 20px rgba(0,225,168,.03)}
+.tc-folded{opacity:.25;cursor:default}
 .tc-acted{cursor:default}
-.tc-done{opacity:.5;cursor:default}
-.tc .tc-name{font-weight:700;font-size:13px;letter-spacing:.04em}
-.tc-active .tc-name{color:var(--acc)}
-.tc .tc-stack{font-size:11px;color:var(--mut);margin-top:2px}
-.tc .tc-badge{font-size:10px;font-weight:700;margin-top:4px;padding:2px 8px;border-radius:4px;display:inline-block}
-.tc .tc-acts{display:flex;flex-direction:column;gap:3px;margin-top:6px}
-.tc-btn{padding:5px 10px;border-radius:5px;font-size:11px;font-weight:600;border:1px solid;transition:all .12s}
-.tc-btn:hover{filter:brightness(1.35)}
+.tc-done{opacity:.4;cursor:default}
+.tc .tc-pos{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.tc-active .tc-pos{color:var(--acc)}
+.tc .tc-stack{font-size:11px;color:var(--mut);opacity:.7}
+.tc .tc-badge{font-size:10px;font-weight:700;margin-top:5px;padding:3px 10px;border-radius:12px;display:inline-block;letter-spacing:.03em}
+.tc .tc-acts{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.tc-btn{padding:6px 12px;border-radius:var(--radius-sm);font-size:11px;font-weight:600;border:1px solid;transition:var(--transition);letter-spacing:.02em}
+.tc-btn:hover{transform:scale(1.04);filter:brightness(1.2)}
+.tc-btn:active{transform:scale(.96)}
 .tc-btn-fold{border-color:var(--line);background:var(--pan2);color:var(--mut)}
-.tc-btn-raise{border-color:rgba(231,76,60,.5);background:rgba(231,76,60,.12);color:var(--c-r-t)}
-.tc-btn-allin{border-color:rgba(192,57,43,.5);background:rgba(192,57,43,.12);color:var(--c-ai-t)}
-.tc-btn-call{border-color:rgba(47,210,122,.5);background:rgba(47,210,122,.1);color:var(--c-c-t)}
+.tc-btn-fold:hover{border-color:var(--mut);color:var(--txt)}
+.tc-btn-raise{border-color:rgba(231,76,60,.4);background:rgba(231,76,60,.1);color:var(--c-r-t)}
+.tc-btn-allin{border-color:rgba(192,57,43,.4);background:rgba(192,57,43,.1);color:var(--c-ai-t)}
+.tc-btn-call{border-color:rgba(47,210,122,.4);background:rgba(47,210,122,.08);color:var(--c-c-t)}
 
-/* Main Layout */
-.main{display:flex;gap:24px;align-items:flex-start}
+/* ===== Main Layout ===== */
+.main{display:flex;gap:28px;align-items:flex-start}
 
-/* Grid */
+/* ===== Grid ===== */
 .grid-wrap{flex:0 0 auto;position:relative}
-.grid{display:grid;grid-template-columns:24px repeat(13,1fr);grid-template-rows:24px repeat(13,1fr);gap:2px;user-select:none}
+.grid{display:grid;grid-template-columns:28px repeat(13,1fr);grid-template-rows:28px repeat(13,1fr);gap:2px;user-select:none}
 .ghdr{display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;color:var(--mut)}
-.cell{position:relative;width:48px;height:48px;border-radius:3px;cursor:pointer;overflow:hidden;transition:filter .12s}
-.cell:hover{filter:brightness(1.3)}
-.cell.sel{outline:2px solid #fff;outline-offset:-1px;z-index:1}
-.cell .hl{position:absolute;top:3px;left:4px;z-index:2;font-size:10.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none;color:#fff}
+.cell{position:relative;width:50px;height:50px;border-radius:var(--radius-xs);cursor:pointer;overflow:hidden;transition:transform .15s,filter .15s,box-shadow .15s}
+.cell:hover{transform:scale(1.08);z-index:2;filter:brightness(1.15);box-shadow:0 0 12px rgba(0,0,0,.5)}
+.cell.sel{outline:2px solid #fff;outline-offset:-1px;z-index:3;transform:scale(1.1);box-shadow:0 0 16px rgba(255,255,255,.15)}
+.cell .hl{position:absolute;top:3px;left:4px;z-index:2;font-size:10px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none;color:#fff;letter-spacing:.02em}
 .cbars{display:flex;width:100%;height:100%}
-.cbar{height:100%}
+.cbar{height:100%;transition:width .3s cubic-bezier(.4,0,.2,1)}
 
 /* No Data Overlay */
-.nd-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(11,13,18,.75);border-radius:8px;z-index:5;pointer-events:none}
-.nd-msg{text-align:center;color:var(--mut);font-size:13px;padding:20px}
+.nd-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(11,13,18,.8);border-radius:var(--radius);z-index:5;pointer-events:none;backdrop-filter:blur(4px)}
+.nd-msg{text-align:center;color:var(--mut);font-size:13px;padding:24px}
+.nd-msg svg{display:block;margin:0 auto 10px;opacity:.4}
 
-/* Legend */
-.legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--mut);flex-wrap:wrap}
-.legend span{display:flex;align-items:center;gap:5px}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px}
+/* ===== Legend ===== */
+.legend{display:flex;gap:16px;margin-top:12px;font-size:11px;color:var(--mut);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;background:var(--pan);border:1px solid var(--line);font-weight:500;transition:var(--transition)}
+.legend span:hover{border-color:rgba(255,255,255,.1)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px}
 .l-ai::before{background:var(--c-ai)} .l-r::before{background:var(--c-r)}
 .l-c::before{background:var(--c-c)} .l-f::before{background:var(--c-f)}
 
-/* Sidebar */
-.sidebar{flex:1;min-width:280px;max-width:400px;display:flex;flex-direction:column;gap:12px}
-.sb{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.sb h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
-.spot{font-size:13px;color:var(--mut);line-height:1.6}
+/* ===== Sidebar ===== */
+.sidebar{flex:1;min-width:280px;max-width:420px;display:flex;flex-direction:column;gap:14px}
+.sb{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:var(--radius);padding:16px 18px;transition:var(--transition)}
+.sb:hover{border-color:rgba(255,255,255,.08)}
+.sb h3{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:12px;font-weight:700}
+.spot{font-size:13px;color:var(--mut);line-height:1.7}
 .spot b{color:var(--txt)}
 
-/* Action Bar + Tiles */
-.abar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-bottom:10px}
-.abar div{height:100%}
+/* ===== Action Summary ===== */
+.abar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:14px;background:var(--pan2)}
+.abar div{height:100%;transition:width .4s cubic-bezier(.4,0,.2,1)}
 .atiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.atile{border-radius:8px;padding:12px;text-align:center}
-.atile .at-pct{font-size:24px;font-weight:700}
-.atile .at-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
-.atile .at-cnt{font-size:11px;margin-top:4px;opacity:.8}
+.atile{border-radius:var(--radius);padding:14px;text-align:center;border:1px solid transparent;transition:var(--transition)}
+.atile:hover{border-color:rgba(255,255,255,.06);transform:translateY(-1px)}
+.atile .at-pct{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.atile .at-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.12em;margin-top:3px;font-weight:600;opacity:.8}
+.atile .at-cnt{font-size:11px;margin-top:5px;opacity:.6}
 
-/* Hand Combos */
-.hc{display:flex;flex-wrap:wrap;gap:4px}
-.hc-chip{padding:4px 7px;border-radius:4px;font-size:11px;font-weight:600;color:#fff}
-.hc-info{margin-top:10px;font-size:12px;color:var(--mut);width:100%}
+/* ===== Hand Detail ===== */
+.hand-detail-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hand-detail-header h3{margin-bottom:0}
+.hand-type{font-size:11px;color:var(--mut);padding:3px 8px;border-radius:10px;background:var(--pan2)}
+.freq-bars{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.freq-bar-row{display:flex;align-items:center;gap:10px}
+.freq-bar-label{font-size:11px;font-weight:600;width:50px;text-align:right}
+.freq-bar-track{flex:1;height:6px;border-radius:3px;background:var(--pan2);overflow:hidden}
+.freq-bar-fill{height:100%;border-radius:3px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.freq-bar-pct{font-size:11px;font-weight:700;width:40px;font-variant-numeric:tabular-nums}
 
-/* Range Text */
-.rng{font-size:12px;line-height:1.6;color:var(--txt);word-break:break-word;background:var(--bg);border-radius:6px;padding:10px 12px;margin-top:4px}
-.rl{font-weight:600;font-size:11px;letter-spacing:.06em}
-.src-tag{display:inline-block;margin-top:6px;font-size:10px;color:var(--mut);background:var(--pan2);padding:3px 8px;border-radius:4px}
+.hc{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.hc-chip{padding:5px 8px;border-radius:var(--radius-xs);font-size:11px;font-weight:600;color:#fff;transition:var(--transition);border:1px solid rgba(255,255,255,.08)}
+.hc-chip:hover{transform:scale(1.06);filter:brightness(1.2)}
 
-/* Responsive */
-@media(max-width:960px){
+/* ===== Range Text ===== */
+.rng{font-size:12px;line-height:1.7;color:var(--txt);word-break:break-word;background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;margin-top:6px;border:1px solid var(--line)}
+.rl{font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.src-tag{display:inline-block;margin-top:8px;font-size:10px;color:var(--mut);background:var(--pan2);padding:4px 10px;border-radius:10px;border:1px solid var(--line)}
+
+/* ===== Keyboard Hint ===== */
+.kb-hint{display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:11px;color:var(--mut);opacity:.6}
+.kb-hint kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:4px;background:var(--pan2);border:1px solid var(--line);font-size:10px;font-family:inherit;color:var(--txt);margin:0 2px}
+
+/* ===== Responsive ===== */
+@media(max-width:1100px){
   .main{flex-direction:column}
   .sidebar{max-width:100%}
-  .cell{width:34px;height:34px}
-  .cell .hl{font-size:8px;top:2px;left:2px}
-  .grid{gap:1px}
-  .ghdr{font-size:9px}
-  .tc{min-width:56px;padding:6px 8px}
-  .tc .tc-name{font-size:11px}
+}
+@media(max-width:720px){
+  .wrap{padding:12px 12px 32px}
+  header{flex-wrap:wrap;gap:10px}
+  .fmt-hint{margin-left:0;order:3;width:100%}
+  .cell{width:min(7vw,38px);height:min(7vw,38px)}
+  .cell .hl{font-size:max(7px,1.4vw);top:1px;left:2px}
+  .grid{gap:1px;grid-template-columns:20px repeat(13,1fr);grid-template-rows:20px repeat(13,1fr)}
+  .ghdr{font-size:max(8px,1.5vw)}
+  .tc{min-width:60px;padding:8px 10px}
+  .tc .tc-pos{font-size:9px}
   .tc .tc-acts{display:none}
+  .bb-pills button{min-width:34px;padding:5px 7px;font-size:11px}
+  .atile .at-pct{font-size:20px}
+  .kb-hint{display:none}
+}
+@media(max-width:480px){
+  .cell{width:min(6.2vw,30px);height:min(6.2vw,30px)}
+  .cell .hl{font-size:max(6px,1.2vw)}
+  .grid{grid-template-columns:16px repeat(13,1fr);grid-template-rows:16px repeat(13,1fr)}
+  .ghdr{font-size:max(7px,1.3vw)}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a href="index.html" style="color:var(--mut);text-decoration:none;font-size:18px" title="Zur Uebersicht">&larr;</a>
-    <h1>&#8862; PREFLOP-<span>CHARTS</span></h1>
+    <a href="index.html" class="back-btn" title="Zur Uebersicht">&larr;</a>
+    <h1>PREFLOP-<span>CHARTS</span></h1>
     <div class="fmt-hint"><b>MTT</b> &middot; 8-max &middot; Ante 1 BB</div>
   </header>
 
@@ -137,6 +195,8 @@ header h1 span{color:var(--acc)}
     <span class="bb-label">Stack</span>
     <div class="bb-pills" id="bbPills"></div>
   </div>
+
+  <div class="breadcrumb" id="breadcrumb"></div>
 
   <div class="tree-row">
     <div class="tree-ctrls">
@@ -150,6 +210,10 @@ header h1 span{color:var(--acc)}
     <div class="grid-wrap">
       <div class="grid" id="grid"></div>
       <div class="legend" id="legend"></div>
+      <div class="kb-hint">
+        <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> BB wechseln</span>
+        <span><kbd>&#9003;</kbd> Zurueck</span>
+      </div>
     </div>
     <div class="sidebar" id="sidebar"></div>
   </div>
@@ -171,12 +235,13 @@ const SUIT_HTML=[
 ];
 const POS=['UTG','UTG1','MP','HJ','CO','BTN','SB','BB'];
 const PL={UTG:'UTG',UTG1:'UTG+1',MP:'MP',HJ:'HJ',CO:'CO',BTN:'BTN',SB:'SB',BB:'BB'};
+const POS_COLOR={UTG:'#8b93a3',UTG1:'#8b93a3',MP:'#5b9bd5',HJ:'#e6a23c',CO:'#e74c3c',BTN:'#c0392b',SB:'#9b59b6',BB:'#2fd27a'};
 const ALL_BB=[5,8,10,12,15,18,20,25,30,35,40,50,60,80,100];
 const AM={
-  allin:{label:'All-In',cv:'--c-ai',tv:'--c-ai-t',cls:'l-ai',tileBg:'rgba(192,57,43,.2)'},
-  raise:{label:'Raise',cv:'--c-r',tv:'--c-r-t',cls:'l-r',tileBg:'rgba(231,76,60,.2)'},
-  call:{label:'Call',cv:'--c-c',tv:'--c-c-t',cls:'l-c',tileBg:'rgba(47,210,122,.15)'},
-  fold:{label:'Fold',cv:'--c-f',tv:'--c-f-t',cls:'l-f',tileBg:'rgba(42,48,69,.5)'}
+  allin:{label:'All-In',cv:'--c-ai',tv:'--c-ai-t',cls:'l-ai',tileBg:'rgba(192,57,43,.15)',tileB:'rgba(192,57,43,.25)'},
+  raise:{label:'Raise',cv:'--c-r',tv:'--c-r-t',cls:'l-r',tileBg:'rgba(231,76,60,.12)',tileB:'rgba(231,76,60,.2)'},
+  call:{label:'Call',cv:'--c-c',tv:'--c-c-t',cls:'l-c',tileBg:'rgba(47,210,122,.1)',tileB:'rgba(47,210,122,.2)'},
+  fold:{label:'Fold',cv:'--c-f',tv:'--c-f-t',cls:'l-f',tileBg:'rgba(42,48,69,.5)',tileB:'rgba(42,48,69,.7)'}
 };
 
 /* ===== Range Data ===== */
@@ -294,6 +359,13 @@ function compIdx(idxs,fmt,pc,min){
   return idxs.map(i=>fmt(i)).join(', ');
 }
 
+/* ===== Hand Type Helper ===== */
+function handType(name){
+  if(name.length===2)return'Pocket Pair';
+  if(name.endsWith('s'))return'Suited';
+  return'Offsuit';
+}
+
 /* ===== State ===== */
 let curBB=20, hist=[], selHand=null;
 
@@ -351,6 +423,7 @@ function jumpTo(tgt){const ti=POS.indexOf(tgt);while(hist.length<ti)hist.push({p
 function render(){
   const st=getState();
   renderBB();
+  renderBreadcrumb(st);
   renderTree(st);
   renderGrid(st);
   renderSB(st);
@@ -359,6 +432,24 @@ function render(){
 function renderBB(){
   $('#bbPills').innerHTML=ALL_BB.map(b=>`<button class="${b===curBB?'on':''}" data-b="${b}">${b}</button>`).join('');
   $$('#bbPills button').forEach(b=>b.onclick=()=>{curBB=+b.dataset.b;hist=[];selHand=null;render()});
+}
+
+function renderBreadcrumb(st){
+  let items=[];
+  items.push(`<span class="bc-item" style="cursor:pointer" id="bcReset">Start</span>`);
+  for(let i=0;i<hist.length;i++){
+    const h=hist[i];
+    const cls=h.act==='fold'?'bc-fold':h.act==='raise'?'bc-raise':h.act==='allin'?'bc-allin':'bc-call';
+    items.push(`<span class="bc-sep">&rsaquo;</span>`);
+    items.push(`<span class="bc-item ${cls}">${PL[h.pos]} ${AM[h.act].label}</span>`);
+  }
+  if(!st.done&&st.ap){
+    items.push(`<span class="bc-sep">&rsaquo;</span>`);
+    items.push(`<span class="bc-item bc-active">${PL[st.ap]} ?</span>`);
+  }
+  $('#breadcrumb').innerHTML=items.join('');
+  const bcr=$('#bcReset');
+  if(bcr)bcr.onclick=resetTree;
 }
 
 function renderTree(st){
@@ -370,20 +461,26 @@ function renderTree(st){
 
     if(inH){
       const a=hist[i];
-      if(a.act==='fold'){cls+=' tc-folded';inner=`<div class="tc-name">${lbl}</div><div class="tc-badge" style="background:var(--c-f);color:var(--c-f-t)">Fold</div>`}
-      else{const m=AM[a.act];inner=`<div class="tc-name">${lbl}</div><div class="tc-badge" style="background:var(${m.cv});color:var(${m.tv})">${m.label}</div>`;cls+=' tc-acted'}
+      if(a.act==='fold'){
+        cls+=' tc-folded';
+        inner=`<div class="tc-pos">${lbl}</div><div class="tc-badge" style="background:var(--c-f);color:var(--c-f-t)">Fold</div>`;
+      } else {
+        const m=AM[a.act];
+        inner=`<div class="tc-pos">${lbl}</div><div class="tc-badge" style="background:var(${m.cv});color:var(${m.tv})">${m.label}</div>`;
+        cls+=' tc-acted';
+      }
     }else if(isAct){
       cls+=' tc-active';
-      inner=`<div class="tc-name">${lbl}</div><div class="tc-stack">${curBB} BB</div>`;
+      inner=`<div class="tc-pos">${lbl}</div><div class="tc-stack">${curBB} BB</div>`;
       if(st.acts&&st.acts.length){
         inner+='<div class="tc-acts">';
         for(const a of st.acts)inner+=`<button class="tc-btn ${a.btn}" data-a="${a.id}">${a.label}</button>`;
         inner+='</div>';
       }
     }else if(st.done){
-      cls+=' tc-done';inner=`<div class="tc-name">${lbl}</div><div class="tc-stack">${curBB} BB</div>`;
+      cls+=' tc-done';inner=`<div class="tc-pos">${lbl}</div><div class="tc-stack">${curBB} BB</div>`;
     }else{
-      inner=`<div class="tc-name">${lbl}</div><div class="tc-stack">${curBB} BB</div>`;
+      inner=`<div class="tc-pos">${lbl}</div><div class="tc-stack">${curBB} BB</div>`;
     }
     h+=`<div class="${cls}" data-p="${pos}" data-i="${i}">${inner}</div>`;
   }
@@ -399,7 +496,13 @@ function renderGrid(st){
 
   if(!freq||!st.hd){
     renderEmpty();
-    if(!st.done){const ov=document.createElement('div');ov.className='nd-ov';ov.innerHTML='<div class="nd-msg">Keine Daten fuer diesen Spot</div>';gw.appendChild(ov)}
+    if(!st.done){
+      const ov=document.createElement('div');ov.className='nd-ov';
+      ov.innerHTML=`<div class="nd-msg">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Keine Daten fuer diesen Spot</div>`;
+      gw.appendChild(ov);
+    }
     return;
   }
 
@@ -415,7 +518,8 @@ function renderGrid(st){
       else{const all=[...nf];if(f.fold>0)all.push('fold');const tot=all.reduce((s,a)=>s+f[a],0);
         for(const a of all){const pct=(f[a]/tot*100).toFixed(1);const cv=a==='allin'?'--c-ai':a==='raise'?'--c-r':a==='call'?'--c-c':'--c-f';
           bars+=`<div class="cbar" style="width:${pct}%;background:var(${cv})"></div>`}}
-      g+=`<div class="cell${isSel?' sel':''}" data-h="${n}"><span class="hl">${n}</span><div class="cbars">${bars}</div></div>`;
+      const tt=handType(n);
+      g+=`<div class="cell${isSel?' sel':''}" data-h="${n}" title="${n} (${tt}, ${combosOf(n)} Combos)"><span class="hl">${n}</span><div class="cbars">${bars}</div></div>`;
     }
   }
   $('#grid').innerHTML=g;
@@ -431,7 +535,7 @@ function renderEmpty(){
   let g='<div class="ghdr"></div>';
   for(let c=0;c<13;c++)g+=`<div class="ghdr">${R[c]}</div>`;
   for(let r=0;r<13;r++){g+=`<div class="ghdr">${R[r]}</div>`;
-    for(let c=0;c<13;c++){const n=cn(r,c);g+=`<div class="cell" style="opacity:.25"><span class="hl">${n}</span><div class="cbars"><div class="cbar" style="width:100%;background:var(--c-f)"></div></div></div>`}}
+    for(let c=0;c<13;c++){const n=cn(r,c);g+=`<div class="cell" style="opacity:.2"><span class="hl">${n}</span><div class="cbars"><div class="cbar" style="width:100%;background:var(--c-f)"></div></div></div>`}}
   $('#grid').innerHTML=g;$('#legend').innerHTML='';
 }
 
@@ -456,19 +560,35 @@ function renderSB(st){
     h+='</div><div class="atiles">';
     for(const a of shown){
       const pct=(tot[a]/tc*100).toFixed(1),cnt=Math.round(tot[a]);
-      h+=`<div class="atile" style="background:${AM[a].tileBg}"><div class="at-pct" style="color:var(${a==='fold'?AM[a].tv:AM[a].cv})">${pct}%</div><div class="at-lbl">${AM[a].label}</div><div class="at-cnt">${cnt} Combos</div></div>`;
+      h+=`<div class="atile" style="background:${AM[a].tileBg};border-color:${AM[a].tileB}"><div class="at-pct" style="color:var(${a==='fold'?AM[a].tv:AM[a].cv})">${pct}%</div><div class="at-lbl">${AM[a].label}</div><div class="at-cnt">${cnt} Combos</div></div>`;
     }
     h+='</div></div>';
 
-    // Hand combos
+    // Hand detail with frequency bars
     if(selHand){
       const f=freq[selHand],combos=getHandCombos(selHand);
       const dom=['allin','raise','call'].find(a=>f[a]>0)||'fold';
-      h+=`<div class="sb"><h3>${selHand}</h3><div class="hc">`;
-      h+=combos.map(c=>`<div class="hc-chip" style="background:var(${AM[dom].cv})">${comboHTML(c)}</div>`).join('');
-      h+='</div><div class="hc-info">';
       const ha=['allin','raise','call','fold'].filter(a=>f[a]>0);
-      h+=ha.map(a=>`<span style="color:var(${a==='fold'?AM[a].tv:AM[a].cv});font-weight:700">${AM[a].label}: ${f[a]}%</span>`).join(' &middot; ');
+      const ht=handType(selHand);
+      const numC=combosOf(selHand);
+
+      h+=`<div class="sb"><div class="hand-detail-header"><h3>${selHand}</h3><span class="hand-type">${ht} &middot; ${numC} Combos</span></div>`;
+
+      // Frequency bars
+      h+='<div class="freq-bars">';
+      for(const a of ha){
+        const color=a==='fold'?`var(${AM[a].tv})`:`var(${AM[a].cv})`;
+        h+=`<div class="freq-bar-row">
+          <span class="freq-bar-label" style="color:${color}">${AM[a].label}</span>
+          <div class="freq-bar-track"><div class="freq-bar-fill" style="width:${f[a]}%;background:${color}"></div></div>
+          <span class="freq-bar-pct" style="color:${color}">${f[a]}%</span>
+        </div>`;
+      }
+      h+='</div>';
+
+      // Combo chips
+      h+='<div class="hc">';
+      h+=combos.map(c=>`<div class="hc-chip" style="background:var(${AM[dom].cv})">${comboHTML(c)}</div>`).join('');
       h+='</div></div>';
     }
 
@@ -491,6 +611,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){e.preventDefault();const i=ALL_BB.indexOf(curBB);if(i>0){curBB=ALL_BB[i-1];hist=[];selHand=null;render()}}
   else if(e.key==='ArrowRight'){e.preventDefault();const i=ALL_BB.indexOf(curBB);if(i<ALL_BB.length-1){curBB=ALL_BB[i+1];hist=[];selHand=null;render()}}
   else if(e.key==='Backspace'){e.preventDefault();goBack()}
+  else if(e.key==='Escape'){if(selHand){selHand=null;render()}}
 });
 
 /* ===== Init ===== */
